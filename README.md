@@ -255,6 +255,38 @@ curl --request GET \
 
 ---
 
+## 📦 Client Libraries
+
+For Python, prefer the official client over raw `requests` calls — same 11 endpoints, typed exceptions, and both sync and async clients:
+
+```bash
+pip install webmetadata-extractor
+```
+
+```python
+from webmetadata_extractor import WebMetadataClient
+
+client = WebMetadataClient(api_key="YOUR_RAPIDAPI_KEY_HERE")
+data = client.extract("https://github.com")
+```
+
+Building an agent? There are tool packages for the two most common frameworks — each ships four tools (`extract`, `markdown`, `contacts`, `seo_audit`) ready to hand to an agent:
+
+```bash
+pip install langchain-webmetadata-extractor   # LangChain / LangGraph
+pip install crewai-webmetadata-extractor      # CrewAI
+```
+
+```python
+from langchain_webmetadata_extractor import get_tools
+
+tools = get_tools(api_key="YOUR_RAPIDAPI_KEY_HERE")
+```
+
+All three packages are MIT-licensed and open source: [`webmetadata-extractor`](https://pypi.org/project/webmetadata-extractor/), [`langchain-webmetadata-extractor`](https://pypi.org/project/langchain-webmetadata-extractor/), [`crewai-webmetadata-extractor`](https://pypi.org/project/crewai-webmetadata-extractor/).
+
+---
+
 ## 🤖 MCP / AI Agent Support
 
 This API is available as an [MCP](https://modelcontextprotocol.io/) server out of the box, via RapidAPI's hosted gateway — no extra setup or self-hosting needed. Add it to Claude Desktop, Claude Code, Cursor, or any MCP-compatible client:
