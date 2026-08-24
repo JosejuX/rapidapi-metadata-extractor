@@ -270,11 +270,12 @@ client = WebMetadataClient(api_key="YOUR_RAPIDAPI_KEY_HERE")
 data = client.extract("https://github.com")
 ```
 
-Building an agent? There are tool packages for the two most common frameworks — each ships four tools (`extract`, `markdown`, `contacts`, `seo_audit`) ready to hand to an agent:
+Building an agent? There are tool packages for the three most common frameworks — each ships tools (`extract`, `markdown`/reader, `contacts`, `seo_audit`) ready to hand to an agent:
 
 ```bash
-pip install langchain-webmetadata-extractor   # LangChain / LangGraph
-pip install crewai-webmetadata-extractor      # CrewAI
+pip install langchain-webmetadata-extractor    # LangChain / LangGraph
+pip install crewai-webmetadata-extractor       # CrewAI
+pip install llamaindex-webmetadata-extractor   # LlamaIndex (reader + tools)
 ```
 
 ```python
@@ -283,7 +284,15 @@ from langchain_webmetadata_extractor import get_tools
 tools = get_tools(api_key="YOUR_RAPIDAPI_KEY_HERE")
 ```
 
-All three packages are MIT-licensed and open source: [`webmetadata-extractor`](https://pypi.org/project/webmetadata-extractor/), [`langchain-webmetadata-extractor`](https://pypi.org/project/langchain-webmetadata-extractor/), [`crewai-webmetadata-extractor`](https://pypi.org/project/crewai-webmetadata-extractor/).
+LlamaIndex also gets a dedicated `WebMarkdownReader` for RAG ingestion (loads a URL straight into a `Document`, not just an agent tool call):
+
+```python
+from llamaindex_webmetadata_extractor import WebMarkdownReader
+
+documents = WebMarkdownReader(api_key="YOUR_RAPIDAPI_KEY_HERE").load_data(["https://example.com"])
+```
+
+All four packages are MIT-licensed and open source: [`webmetadata-extractor`](https://pypi.org/project/webmetadata-extractor/), [`langchain-webmetadata-extractor`](https://pypi.org/project/langchain-webmetadata-extractor/), [`crewai-webmetadata-extractor`](https://pypi.org/project/crewai-webmetadata-extractor/), [`llamaindex-webmetadata-extractor`](https://pypi.org/project/llamaindex-webmetadata-extractor/).
 
 ---
 
