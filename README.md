@@ -326,6 +326,22 @@ Once connected, an agent can call the extractor directly as a tool — e.g. pull
 
 ---
 
+## 🧩 Use in Dify, Flowise, or Langflow
+
+No plugin install needed for any of these — visual agent builders can call this API directly.
+
+**Dify or Flowise, in about 60 seconds:** both support importing a custom tool straight from an OpenAPI schema. Get a free key from the [RapidAPI listing](https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor), then:
+
+1. **Dify**: Tools → Custom Tool → Create from OpenAPI. **Flowise**: add an "OpenAPI Toolkit" node and point it at the schema.
+2. Paste in [`dify-flowise-openapi.json`](dify-flowise-openapi.json) — a curated 3-endpoint slice of the full API (`extract`, `markdown`, `schema`) pre-configured to call through the RapidAPI gateway.
+3. In the tool's auth settings, set header `X-RapidAPI-Key` to your key. `X-RapidAPI-Host` is already fixed to the right value in the spec — nothing else to configure.
+
+Need a different endpoint than those 3? The [full OpenAPI spec](https://rapidapi-metadata-extractor.onrender.com/openapi.json) has all 11 — same import flow, just point at that URL instead and add the same two headers.
+
+**Langflow:** zero setup beyond what's already above — Langflow speaks MCP natively (both as client and server as of v1.8.4). Add an MCP Tools component, connect it to `https://mcp.rapidapi.com` with the same `x-api-host` / `x-api-key` headers shown in the "MCP / AI Agent Support" section above, and every endpoint shows up as a tool.
+
+---
+
 ## 📊 Sample API Response (JSON)
 
 > [!NOTE]

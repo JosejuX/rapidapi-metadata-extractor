@@ -1,0 +1,540 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Web Metadata, OpenGraph & Contact Extractor API (curated)",
+    "version": "4.1.0",
+    "description": "3 star endpoints from the full API, pre-configured to call through the RapidAPI gateway. Get a free key (1,000 requests/month, no card) from https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor, then paste this file into Dify (Tools > Custom Tool > Import from OpenAPI) or Flowise's OpenAPI Toolkit node. Set the X-RapidAPI-Key header to your key when configuring auth — X-RapidAPI-Host is already fixed to the correct value in this spec, and the gateway handles all other authentication automatically. Full API (11 endpoints) and source: https://github.com/JosejuX/rapidapi-metadata-extractor"
+  },
+  "servers": [
+    {
+      "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com"
+    }
+  ],
+  "paths": {
+    "/api/v1/extract": {
+      "get": {
+        "tags": [
+          "Full Extractor"
+        ],
+        "summary": "Extract Metadata",
+        "description": "Extract full metadata payload (<200ms with Rust ORJSON + IP-Pinned Anti-SSRF Shield + HTTP/2 streaming):\n- **SEO Metadata**: Title, description, OG image, favicon, canonical URL, language, author, theme color, H1 tags.\n- **Page Health Metrics**: Content length (bytes), image count, accessibility missing alt count, link count.\n- **Contacts**: Public email addresses and telephone numbers.\n- **Social Links**: Profiles on Twitter/X, LinkedIn, Instagram, Facebook, GitHub, YouTube, Telegram, TikTok.\n- **Technologies**: Precision context-aware CMS and framework signatures.\n- **SEO Audit**: Automated 14-point SEO diagnostic score & warnings.\n- **Link Extractor**: Categorized internal vs external hyperlinks.\n- **Structured Data**: Schema.org JSON-LD schemas.\n- **Feeds**: RSS/Atom feed discovery.\n- **Security**: HTTP security headers score & IP-Pinned Anti-SSRF Protection.\n- **AI Reader**: Clean Markdown article text, word count & reading time.\n\nWithout `fields`, runs the complete pipeline. With `fields`, only runs\nthe extractors needed for the requested keys — `fields=detected_technologies`\nis exactly as cheap as `GET /api/v1/tech-stack`.",
+        "operationId": "extract_metadata_api_v1_extract_get",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The target website URL to analyze (e.g. https://example.com)",
+              "title": "Url"
+            },
+            "description": "The target website URL to analyze (e.g. https://example.com)"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional comma-separated list of keys to filter response (e.g. metadata,contacts) — only runs the extractors those fields actually need, same as calling the matching specialized endpoint",
+              "title": "Fields"
+            },
+            "description": "Optional comma-separated list of keys to filter response (e.g. metadata,contacts) — only runs the extractors those fields actually need, same as calling the matching specialized endpoint"
+          },
+          {
+            "name": "user_agent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional custom User-Agent header",
+              "title": "User Agent"
+            },
+            "description": "Optional custom User-Agent header"
+          },
+          {
+            "name": "x-zyla-proxy-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zyla-Proxy-Secret"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Host",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "web-metadata-and-contact-extractor.p.rapidapi.com",
+              "description": "Fixed value — always set this to the gateway hostname below."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: Invalid URL format, missing domain hostname, or blocked by IP-Pinned Anti-SSRF Shield"
+          },
+          "403": {
+            "description": "Forbidden: Invalid or missing X-RapidAPI-Proxy-Secret authentication header"
+          },
+          "429": {
+            "description": "Too Many Requests: Rate limit exceeded (60 requests/min per IP)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "RapidAPIKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/markdown": {
+      "get": {
+        "tags": [
+          "AI & LLM Reader"
+        ],
+        "summary": "Extract Clean Markdown Article",
+        "description": "Dedicated endpoint for AI Agents, ChatGPT, Claude & RAG pipelines:\nStrips noise (ads, navs, footers, scripts) and converts webpage article text into clean, structured Markdown with NLP auto-summary and keywords.",
+        "operationId": "extract_clean_markdown_article_api_v1_markdown_get",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The target article/webpage URL to extract clean LLM-ready Markdown from",
+              "title": "Url"
+            },
+            "description": "The target article/webpage URL to extract clean LLM-ready Markdown from"
+          },
+          {
+            "name": "user_agent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional custom User-Agent header",
+              "title": "User Agent"
+            },
+            "description": "Optional custom User-Agent header"
+          },
+          {
+            "name": "x-zyla-proxy-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zyla-Proxy-Secret"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Host",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "web-metadata-and-contact-extractor.p.rapidapi.com",
+              "description": "Fixed value — always set this to the gateway hostname below."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkdownResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: Invalid URL format, missing domain hostname, or blocked by IP-Pinned Anti-SSRF Shield"
+          },
+          "403": {
+            "description": "Forbidden: Invalid or missing X-RapidAPI-Proxy-Secret authentication header"
+          },
+          "429": {
+            "description": "Too Many Requests: Rate limit exceeded (60 requests/min per IP)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "RapidAPIKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schema": {
+      "get": {
+        "tags": [
+          "Structured Data"
+        ],
+        "summary": "Extract Schema",
+        "description": "Dedicated endpoint for Schema.org & JSON-LD structured data extraction:\nReturns parsed product pricing, e-commerce reviews, article schemas, event details, and organization metadata.",
+        "operationId": "extract_schema_api_v1_schema_get",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The target URL to extract Schema.org JSON-LD structured data from",
+              "title": "Url"
+            },
+            "description": "The target URL to extract Schema.org JSON-LD structured data from"
+          },
+          {
+            "name": "user_agent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional custom User-Agent header",
+              "title": "User Agent"
+            },
+            "description": "Optional custom User-Agent header"
+          },
+          {
+            "name": "x-zyla-proxy-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zyla-Proxy-Secret"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Host",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "web-metadata-and-contact-extractor.p.rapidapi.com",
+              "description": "Fixed value — always set this to the gateway hostname below."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: Invalid URL format, missing domain hostname, or blocked by IP-Pinned Anti-SSRF Shield"
+          },
+          "403": {
+            "description": "Forbidden: Invalid or missing X-RapidAPI-Proxy-Secret authentication header"
+          },
+          "429": {
+            "description": "Too Many Requests: Rate limit exceeded (60 requests/min per IP)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "RapidAPIKey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "SchemaResponse": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "final_url": {
+            "type": "string",
+            "title": "Final Url"
+          },
+          "status_code": {
+            "type": "integer",
+            "title": "Status Code"
+          },
+          "execution_time_ms": {
+            "type": "number",
+            "title": "Execution Time Ms"
+          },
+          "bot_protection_detected": {
+            "type": "boolean",
+            "title": "Bot Protection Detected",
+            "default": false
+          },
+          "redirect_count": {
+            "type": "integer",
+            "title": "Redirect Count",
+            "default": 0
+          },
+          "is_shortened_url": {
+            "type": "boolean",
+            "title": "Is Shortened Url",
+            "default": false
+          },
+          "json_ld_count": {
+            "type": "integer",
+            "title": "Json Ld Count"
+          },
+          "json_ld_schemas": {
+            "items": {},
+            "type": "array",
+            "title": "Json Ld Schemas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "final_url",
+          "status_code",
+          "execution_time_ms",
+          "json_ld_count",
+          "json_ld_schemas"
+        ],
+        "title": "SchemaResponse"
+      },
+      "MarkdownResponse": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "final_url": {
+            "type": "string",
+            "title": "Final Url"
+          },
+          "status_code": {
+            "type": "integer",
+            "title": "Status Code"
+          },
+          "execution_time_ms": {
+            "type": "number",
+            "title": "Execution Time Ms"
+          },
+          "bot_protection_detected": {
+            "type": "boolean",
+            "title": "Bot Protection Detected",
+            "default": false
+          },
+          "redirect_count": {
+            "type": "integer",
+            "title": "Redirect Count",
+            "default": 0
+          },
+          "is_shortened_url": {
+            "type": "boolean",
+            "title": "Is Shortened Url",
+            "default": false
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "word_count": {
+            "type": "integer",
+            "title": "Word Count"
+          },
+          "reading_time_minutes": {
+            "type": "number",
+            "title": "Reading Time Minutes"
+          },
+          "summary_snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Snippet"
+          },
+          "top_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Top Keywords",
+            "default": []
+          },
+          "markdown_content": {
+            "type": "string",
+            "title": "Markdown Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "final_url",
+          "status_code",
+          "execution_time_ms",
+          "title",
+          "word_count",
+          "reading_time_minutes",
+          "markdown_content"
+        ],
+        "title": "MarkdownResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "RapidAPIKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Key"
+      }
+    }
+  }
+}
