@@ -296,6 +296,8 @@ All four packages are MIT-licensed and open source: [`webmetadata-extractor`](ht
 
 Want a full working example instead of a snippet? See [`agent-cookbooks/`](agent-cookbooks/) for three real workflows built on these packages: a CrewAI competitor analyzer, a LlamaIndex RAG pipeline fed with clean Markdown, and a LangGraph price/stock monitor that alerts only on real changes.
 
+Want to try it without installing anything? [Live demo on Hugging Face Spaces](https://huggingface.co/spaces/JosejuX/webmetadata-extractor) — paste a URL, see the full response in your browser.
+
 ---
 
 ## 🤖 MCP / AI Agent Support

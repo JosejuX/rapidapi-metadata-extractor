@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Metadata, OpenGraph & Contact Extractor</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f19;
+    --panel: #151a26;
+    --border: #2a3142;
+    --text: #e8eaed;
+    --muted: #9aa4b2;
+    --accent: #f97316;
+    --link: #7ab7ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  p.lede { color: var(--muted); margin-top: 4px; }
+  a { color: var(--link); }
+  .row { display: flex; gap: 8px; margin: 20px 0 8px; }
+  input[type=text] {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  button {
+    background: var(--accent);
+    color: #1a1a1a;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .examples button {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-weight: 400;
+    font-size: 0.85rem;
+    padding: 6px 10px;
+  }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    background: none;
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 8px 12px;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td, th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  td:first-child { color: var(--muted); white-space: nowrap; }
+  pre {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.85rem;
+  }
+  .muted { color: var(--muted); font-style: italic; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Web Metadata, OpenGraph & Contact Extractor</h1>
+<p class="lede">
+  Paste any URL. One call returns SEO metadata, detected tech stack, public contacts, Schema.org
+  product data, a security-headers score, and clean Markdown for RAG — no signup, no API key.
+</p>
+<p class="lede">
+  Anti-SSRF hardened (DNS resolved once, IP validated against private/loopback/cloud-metadata
+  ranges, connection pinned). This demo shares one rate-limited endpoint across every visitor —
+  get your own free key (1,000 requests/month, no card) from the
+  <a href="https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor" target="_blank" rel="noopener">RapidAPI listing</a>
+  for real use.
+</p>
+
+<div class="row">
+  <input type="text" id="urlInput" placeholder="https://example.com" autocomplete="off">
+  <button id="analyzeBtn">Analyze</button>
+</div>
+<div class="examples" id="examples"></div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="overview">Overview</button>
+  <button class="tab-btn" data-tab="tech">Tech Stack</button>
+  <button class="tab-btn" data-tab="contacts">Contacts &amp; Social</button>
+  <button class="tab-btn" data-tab="product">Product Data (Schema.org)</button>
+  <button class="tab-btn" data-tab="markdown">Clean Markdown</button>
+  <button class="tab-btn" data-tab="json">Raw JSON</button>
+</div>
+
+<div id="overview" class="tab-panel active"><p class="muted">Paste a URL above and click Analyze.</p></div>
+<div id="tech" class="tab-panel"><p class="muted">Paste a URL above and click Analyze.</p></div>
+<div id="contacts" class="tab-panel"><p class="muted">Paste a URL above and click Analyze.</p></div>
+<div id="product" class="tab-panel"><p class="muted">Paste a URL above and click Analyze.</p></div>
+<div id="markdown" class="tab-panel"><p class="muted">Paste a URL above and click Analyze.</p></div>
+<div id="json" class="tab-panel"><pre class="muted">Paste a URL above and click Analyze.</pre></div>
+
+<footer>
+  Built on <code>rapidapi-metadata-extractor</code> (MIT, open source, self-hostable).
+  Python SDK on <a href="https://pypi.org/project/webmetadata-extractor/" target="_blank" rel="noopener">PyPI</a>,
+  plus LangChain, CrewAI, and LlamaIndex tool packages with
+  <a href="https://github.com/JosejuX/rapidapi-metadata-extractor/tree/main/agent-cookbooks" target="_blank" rel="noopener">working agent cookbooks</a>.
+</footer>
+
+<script>
+const DEMO_ENDPOINT = "https://rapidapi-metadata-extractor.onrender.com/demo/extract";
+const MARKDOWN_PREVIEW_CHARS = 1500;
+const EXAMPLE_URLS = [
+  "https://techcrunch.com",
+  "https://en.wikipedia.org/wiki/Web_scraping",
+  "https://www.scrapingcourse.com/ecommerce/product/abominable-hoodie/",
+];
+
+const urlInput = document.getElementById("urlInput");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const examplesDiv = document.getElementById("examples");
+
+const panels = {
+  overview: document.getElementById("overview"),
+  tech: document.getElementById("tech"),
+  contacts: document.getElementById("contacts"),
+  product: document.getElementById("product"),
+  markdown: document.getElementById("markdown"),
+  json: document.getElementById("json"),
+};
+
+for (const url of EXAMPLE_URLS) {
+  const btn = document.createElement("button");
+  btn.textContent = url;
+  btn.onclick = () => { urlInput.value = url; analyze(); };
+  examplesDiv.appendChild(btn);
+}
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    panels[btn.dataset.tab].classList.add("active");
+  });
+});
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
+function setAllPanels(html) {
+  for (const key of ["overview", "tech", "contacts", "product", "markdown"]) {
+    panels[key].innerHTML = html;
+  }
+  panels.json.innerHTML = `<pre class="muted">${escapeHtml(html.replace(/<[^>]+>/g, ""))}</pre>`;
+}
+
+function renderTable(rows) {
+  const trs = rows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join("");
+  return `<table>${trs}</table>`;
+}
+
+async function analyze() {
+  const url = urlInput.value.trim();
+  if (!url) {
+    setAllPanels('<p class="muted">Paste a URL above and click Analyze.</p>');
+    return;
+  }
+
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Analyzing…";
+  setAllPanels('<p class="muted">Loading…</p>');
+
+  let response;
+  try {
+    response = await fetch(`${DEMO_ENDPOINT}?url=${encodeURIComponent(url)}`);
+  } catch (err) {
+    setAllPanels(`<p class="muted">Request failed: ${escapeHtml(String(err))}</p>`);
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Analyze";
+    return;
+  }
+
+  if (response.status === 429) {
+    setAllPanels(
+      '<p class="muted">This shared demo is rate-limited per IP and just hit that limit — wait a minute ' +
+      'and try again. Your own API key (free tier, no card) has its own separate quota: ' +
+      '<a href="https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor" target="_blank" rel="noopener">get one here</a>.</p>'
+    );
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Analyze";
+    return;
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    setAllPanels(`<p class="muted">API returned ${response.status} with a non-JSON body.</p>`);
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Analyze";
+    return;
+  }
+
+  if (!response.ok) {
+    setAllPanels(`<p class="muted">API returned ${response.status}: ${escapeHtml(data.detail || JSON.stringify(data))}</p>`);
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Analyze";
+    return;
+  }
+
+  const meta = data.metadata || {};
+  panels.overview.innerHTML =
+    `<h3>${escapeHtml(meta.title) || "(no title found)"}</h3>` +
+    `<p class="${meta.description ? "" : "muted"}">${escapeHtml(meta.description) || "no description found"}</p>` +
+    renderTable([
+      ["Final URL", `<a href="${escapeHtml(data.final_url)}" target="_blank" rel="noopener">${escapeHtml(data.final_url)}</a>`],
+      ["Status", data.status_code],
+      ["Response time", `${Math.round(data.execution_time_ms || 0)} ms`],
+      ["SEO score", `${Math.round(data.seo_score_percentage || 0)}%`],
+      ["Security headers score", `${Math.round(data.security_score_percentage || 0)}%`],
+      ["Language", escapeHtml(meta.language) || "unknown"],
+    ]);
+
+  const techs = data.detected_technologies || [];
+  panels.tech.innerHTML = techs.length
+    ? `<p><strong>Detected tech stack:</strong></p><ul>${techs.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`
+    : '<p class="muted">No technology signatures detected on this page.</p>';
+
+  const emails = (data.contacts && data.contacts.emails) || [];
+  const phones = (data.contacts && data.contacts.phones) || [];
+  const socials = Object.entries(data.social_links || {}).filter(([, v]) => v);
+  let contactsHtml = "";
+  if (emails.length) contactsHtml += `<p><strong>Emails:</strong> ${emails.map(escapeHtml).join(", ")}</p>`;
+  if (phones.length) contactsHtml += `<p><strong>Phones:</strong> ${phones.map(escapeHtml).join(", ")}</p>`;
+  if (socials.length) {
+    contactsHtml += `<p><strong>Social profiles:</strong></p><ul>${socials
+      .map(([k, v]) => `<li><a href="${escapeHtml(v)}" target="_blank" rel="noopener">${escapeHtml(k)}</a></li>`)
+      .join("")}</ul>`;
+  }
+  panels.contacts.innerHTML = contactsHtml || '<p class="muted">No public contact signals found on this page.</p>';
+
+  const product = data.product_data;
+  panels.product.innerHTML = product
+    ? `<p><strong>Schema.org product data found:</strong></p>` +
+      renderTable(
+        Object.entries(product)
+          .filter(([, v]) => v !== null)
+          .map(([k, v]) => {
+            const str = String(v);
+            const display = /^https?:\/\//.test(str)
+              ? `<a href="${escapeHtml(str)}" target="_blank" rel="noopener">${escapeHtml(str)}</a>`
+              : escapeHtml(str);
+            return [k, display];
+          })
+      )
+    : '<p class="muted">No Schema.org Product data found on this page (this endpoint parses real JSON-LD, it doesn\'t guess).</p>';
+
+  const markdownContent = data.markdown_content || "";
+  if (markdownContent) {
+    let preview = markdownContent.slice(0, MARKDOWN_PREVIEW_CHARS);
+    if (markdownContent.length > MARKDOWN_PREVIEW_CHARS) {
+      preview += `\n\n… (${data.word_count || 0} words, ${(data.reading_time_minutes || 0).toFixed(1)} min read total, truncated for this preview)`;
+    }
+    panels.markdown.innerHTML =
+      `<p><strong>Clean, RAG-ready Markdown</strong> (${data.word_count || 0} words, ${(data.reading_time_minutes || 0).toFixed(1)} min read):</p>` +
+      `<pre>${escapeHtml(preview)}</pre>`;
+  } else {
+    panels.markdown.innerHTML = '<p class="muted">No main article content extracted from this page.</p>';
+  }
+
+  panels.json.innerHTML = `<pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+
+  analyzeBtn.disabled = false;
+  analyzeBtn.textContent = "Analyze";
+}
+
+analyzeBtn.addEventListener("click", analyze);
+urlInput.addEventListener("keydown", (e) => { if (e.key === "Enter") analyze(); });
+</script>
+
+</body>
+</html>
