@@ -178,6 +178,15 @@ TOOL_HTML = """
             .cta a.btn { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--sans); font-weight: 700; font-size: 0.87rem; color: var(--bg); background: var(--accent); border-radius: 9px; padding: 0.6rem 1rem; text-decoration: none; }
             .cta a.btn:hover { filter: brightness(1.1); }
 
+            .embed-panel { margin-top: 1rem; padding: 1.15rem; }
+            .embed-panel > p { margin: 0 0 0.85rem; color: var(--muted); font-size: 0.9rem; }
+            .embed-code-row { display: flex; gap: 0.5rem; align-items: flex-start; }
+            .embed-code-row textarea { flex: 1; font-family: var(--mono); font-size: 0.78rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.75rem; resize: none; height: 4.6rem; }
+            .embed-copy-btn { font-family: var(--sans); font-size: 0.85rem; font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 0.6rem 0.95rem; cursor: pointer; flex: none; transition: border-color 0.15s ease, color 0.15s ease; }
+            .embed-copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+            .embed-preview { margin-top: 0.9rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+            .embed-preview iframe { display: block; width: 100%; height: 340px; border: none; }
+
             footer { margin-top: 1.85rem; font-size: 0.8rem; color: var(--muted-2); text-align: center; line-height: 1.6; }
             footer a { color: var(--accent); }
             .footer-links { display: flex; align-items: center; justify-content: center; gap: 1.1rem; margin-top: 0.85rem; flex-wrap: wrap; }
@@ -227,6 +236,17 @@ TOOL_HTML = """
             <div class="panel cta">
                 <p>This is one of nine checks in the full API — SEO audit, tech stack detection, public contacts, product data, and AI-ready Markdown, all from the same one HTTP call. Free tier, 1,000 requests/month, no card required.</p>
                 <a class="btn" href="https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor" target="_blank" rel="noopener noreferrer">Try the full API free →</a>
+            </div>
+
+            <div class="panel embed-panel">
+                <p>Run an agency or a dev blog? Embed this checker on your own site for free — visitors run real checks, no signup, no API key needed.</p>
+                <div class="embed-code-row">
+                    <textarea id="embedCode" readonly rows="3">&lt;iframe src="https://webmetadataextractor.com/embed/security-headers-checker" width="100%" height="380" style="border:1px solid #2c323e;border-radius:10px;" loading="lazy" title="Security Headers Checker"&gt;&lt;/iframe&gt;</textarea>
+                    <button class="embed-copy-btn" id="embedCopyBtn" type="button">Copy code</button>
+                </div>
+                <div class="embed-preview">
+                    <iframe src="/embed/security-headers-checker" loading="lazy" title="Security Headers Checker preview"></iframe>
+                </div>
             </div>
 
             <footer>
@@ -369,6 +389,24 @@ TOOL_HTML = """
             document.getElementById('urlInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkUrl(); });
             document.querySelectorAll('.chip').forEach((chip) => {
                 chip.addEventListener('click', () => { document.getElementById('urlInput').value = chip.dataset.url; checkUrl(); });
+            });
+
+            document.getElementById('embedCopyBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('embedCopyBtn');
+                const ta = document.getElementById('embedCode');
+                const code = ta.value;
+                const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
+                try {
+                    await Promise.race([navigator.clipboard.writeText(code), timeout(800)]);
+                } catch (e) {
+                    try {
+                        ta.select();
+                        document.execCommand('copy');
+                    } catch (e2) { /* nothing more we can do; code is visibly selected for manual copy */ }
+                }
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = original; }, 1500);
             });
 
             window.onload = checkUrl;

@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse, ORJSONResponse
 from app.extraction.pipeline import fetch_and_extract_raw
 from app.extraction.profiles import PROFILE_SECURITY
 from app.ratelimit.limiter import check_ip_rate_limit
+from app.ui.embed_widget_templates import render_embed_widget
 from app.ui.security_tool_templates import render_security_tool
 
 router = APIRouter(include_in_schema=False)
@@ -26,6 +27,12 @@ async def security_tool_page(request: Request):
     except Exception:
         data = None
     return render_security_tool(nonce, data)
+
+
+@router.get("/embed/security-headers-checker", response_class=HTMLResponse)
+async def security_tool_embed(request: Request):
+    nonce = getattr(request.state, "csp_nonce", "")
+    return render_embed_widget(nonce)
 
 
 @router.get("/tools/api/security-check", dependencies=[Depends(check_ip_rate_limit)])

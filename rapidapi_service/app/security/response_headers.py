@@ -34,17 +34,27 @@ async def add_security_headers(request: Request, call_next):
 
     response = await call_next(request)
 
+    # /embed/* pages are deliberately public embeddable widgets (see
+    # app/api/embed.py) -- meant to be framed on arbitrary third-party
+    # sites, the opposite of every other page here. X-Frame-Options has no
+    # wildcard form, so it's omitted entirely for this prefix rather than
+    # sent as DENY/SAMEORIGIN; CSP's frame-ancestors '*' is the actual
+    # embeddability control modern browsers honor.
+    is_embed = request.url.path.startswith("/embed/")
+
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    if not is_embed:
+        response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    frame_ancestors = "*" if is_embed else "'none'"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         f"script-src 'self' 'nonce-{nonce}'; "
         f"style-src 'self' 'nonce-{nonce}'; "
         "img-src 'self' data:; "
         "connect-src 'self'; "
-        "frame-ancestors 'none'; "
+        f"frame-ancestors {frame_ancestors}; "
         "base-uri 'self'; "
         "form-action 'self'"
     )
