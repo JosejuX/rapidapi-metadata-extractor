@@ -294,6 +294,8 @@ documents = WebMarkdownReader(api_key="YOUR_RAPIDAPI_KEY_HERE").load_data(["http
 
 All four packages are MIT-licensed and open source: [`webmetadata-extractor`](https://pypi.org/project/webmetadata-extractor/), [`langchain-webmetadata-extractor`](https://pypi.org/project/langchain-webmetadata-extractor/), [`crewai-webmetadata-extractor`](https://pypi.org/project/crewai-webmetadata-extractor/), [`llamaindex-webmetadata-extractor`](https://pypi.org/project/llamaindex-webmetadata-extractor/).
 
+Want a full working example instead of a snippet? See [`agent-cookbooks/`](agent-cookbooks/) for three real workflows built on these packages: a CrewAI competitor analyzer, a LlamaIndex RAG pipeline fed with clean Markdown, and a LangGraph price/stock monitor that alerts only on real changes.
+
 ---
 
 ## 🤖 MCP / AI Agent Support

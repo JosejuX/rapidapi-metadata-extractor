@@ -1,0 +1,393 @@
+{
+  "name": "Turn competitor URLs into an AI-written intelligence report",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 780,
+        "height": 620,
+        "content": "## Turn competitor URLs into an AI-written intelligence report\n\n**Who's it for**\nMarketers, SEO teams, and founders tracking competitors who want one AI-written report combining SEO scores, tech stack, and public contact info for outreach — instead of manually running four separate lookups per competitor.\n\n**How it works**\nA web form takes a list of competitor URLs (one per line). For each one, it calls the Web Metadata & Contact Extractor API four times in parallel — SEO audit, tech stack detection, contact extraction, and clean-Markdown content — merges the results, and saves a row to Google Sheets. Once every competitor has been processed, it reads the full sheet back, sends the combined data to Claude, and generates one written report ranking competitors by SEO score, flagging tech stack differences, and suggesting an outreach angle for each contactable one. The report is shown on-screen and logged to a 'Reports' tab for history.\n\n**How to set up**\n1. Create a Google Sheet with a 'Competitors' tab (columns: url, seo_score, tech_stack, emails, social_links, content_excerpt) and a 'Reports' tab (columns: timestamp, report).\n2. Add a Header Auth credential named 'RapidAPI Key' (Name: X-RapidAPI-Key, Value: your key).\n3. Add a Header Auth credential named 'Anthropic API Key' (Name: x-api-key, Value: your key).\n4. Connect your Google account on both Sheets nodes and pick your spreadsheet.\n5. Activate the workflow to get a public form URL, or run it manually and open the form trigger's test URL.\n\n**Requirements**\nA free RapidAPI key for Web Metadata & Contact Extractor (1,000 requests/month, no card needed), a Google account, and an Anthropic API key (pay-as-you-go).\n\n**How to customize**\nAdd a Slack or email node after 'Save Report' to push the report automatically, change max_tokens or the prompt for a shorter or more detailed report, or swap the RapidAPI calls for other data sources."
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000010",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-1400, -700]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "width": 340,
+        "height": 260,
+        "content": "### Credentials needed here\nAll 4 API calls in this lane use the Header Auth credential 'RapidAPI Key' (Name: `X-RapidAPI-Key`).\n\nThe report-generation call further right uses a separate Header Auth credential 'Anthropic API Key' (Name: `x-api-key`)."
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000011",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-760, -420]
+    },
+    {
+      "parameters": {
+        "formTitle": "Competitive Intelligence Report",
+        "formDescription": "Paste one or more competitor URLs (one per line) and get a full comparison report: SEO score, tech stack, public contacts, and AI-generated outreach angles.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Competitor URLs",
+              "fieldType": "textarea",
+              "placeholder": "https://competitor1.com\nhttps://competitor2.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000001",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [-1400, 0],
+      "webhookId": "competitor-intelligence-form"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json['Competitor URLs'] || '';\nconst urls = raw\n  .split('\\n')\n  .map(u => u.trim())\n  .filter(u => u.length > 0)\n  .map(u => u.startsWith('http') ? u : `https://${u}`);\nreturn urls.map(url => ({ json: { url } }));"
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000002",
+      "name": "Split URLs into Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1160, 0]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000003",
+      "name": "Loop Over Competitors",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [-920, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/seo-audit",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "url", "value": "={{ $json.url }}" }]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Host", "value": "web-metadata-and-contact-extractor.p.rapidapi.com" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000004",
+      "name": "Get SEO Audit (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-680, -225],
+      "credentials": {
+        "httpHeaderAuth": { "id": "", "name": "RapidAPI Key (X-RapidAPI-Key)" }
+      },
+      "notes": "Create a Header Auth credential named 'RapidAPI Key' with Name=X-RapidAPI-Key, Value=<your key from rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor>"
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/tech-stack",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "url", "value": "={{ $json.url }}" }]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Host", "value": "web-metadata-and-contact-extractor.p.rapidapi.com" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000005",
+      "name": "Get Tech Stack (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-680, -75],
+      "credentials": {
+        "httpHeaderAuth": { "id": "", "name": "RapidAPI Key (X-RapidAPI-Key)" }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/contacts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "url", "value": "={{ $json.url }}" }]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Host", "value": "web-metadata-and-contact-extractor.p.rapidapi.com" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000006",
+      "name": "Get Contacts (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-680, 75],
+      "credentials": {
+        "httpHeaderAuth": { "id": "", "name": "RapidAPI Key (X-RapidAPI-Key)" }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/markdown",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "url", "value": "={{ $json.url }}" }]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Host", "value": "web-metadata-and-contact-extractor.p.rapidapi.com" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000007",
+      "name": "Get Markdown Content (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-680, 225],
+      "credentials": {
+        "httpHeaderAuth": { "id": "", "name": "RapidAPI Key (X-RapidAPI-Key)" }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "numberInputs": 4,
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000008",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [-440, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "name": "url", "type": "string", "value": "={{ $('Loop Over Competitors').item.json.url }}" },
+            { "name": "seo_score", "type": "number", "value": "={{ $json.seo_score_percentage }}" },
+            { "name": "tech_stack", "type": "string", "value": "={{ ($json.detected_technologies || []).sort().join(', ') }}" },
+            { "name": "emails", "type": "string", "value": "={{ ($json.emails || []).join(', ') }}" },
+            { "name": "social_links", "type": "string", "value": "={{ Object.values($json.social_links || {}).filter(v => v).join(', ') }}" },
+            { "name": "content_excerpt", "type": "string", "value": "={{ ($json.markdown_content || '').slice(0, 500) }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000009",
+      "name": "Flatten & Score Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-200, 0]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "mode": "list", "value": "" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "Competitors" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url": "={{ $json.url }}",
+            "seo_score": "={{ $json.seo_score }}",
+            "tech_stack": "={{ $json.tech_stack }}",
+            "emails": "={{ $json.emails }}",
+            "social_links": "={{ $json.social_links }}",
+            "content_excerpt": "={{ $json.content_excerpt }}"
+          },
+          "matchingColumns": ["url"]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-00000000000a",
+      "name": "Save Row (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [40, 0],
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "", "name": "Google Sheets account" }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": { "__rl": true, "mode": "list", "value": "" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "Competitors" },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-00000000000b",
+      "name": "Read All Competitor Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [-680, 450],
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "", "name": "Google Sheets account" }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst table = rows.map(r =>\n  `- ${r.url}: SEO score ${r.seo_score}, tech stack: ${r.tech_stack || 'unknown'}, contact emails: ${r.emails || 'none public'}`\n).join('\\n');\nreturn [{ json: { comparison_table: table } }];"
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-00000000000c",
+      "name": "Build Comparison Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-440, 450]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"claude-sonnet-4-5\", max_tokens: 900, messages: [{ role: \"user\", content: \"You are a competitive intelligence analyst. Given this data on several competitor websites, write a concise report that: 1) ranks them by SEO score, 2) flags any outdated or notable tech stack choices, 3) notes which ones have public contact info and suggests one outreach angle for each. Data:\\n\\n\" + $json.comparison_table }] }) }}",
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-00000000000d",
+      "name": "Generate Comparative Report (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-200, 450],
+      "credentials": {
+        "httpHeaderAuth": { "id": "", "name": "Anthropic API Key (x-api-key)" }
+      },
+      "notes": "Create a Header Auth credential named 'Anthropic API Key' with Name=x-api-key, Value=<your Anthropic API key>"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "name": "report_text", "type": "string", "value": "={{ $json.content[0].text }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-00000000000e",
+      "name": "Extract Report Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [40, 450]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "list", "value": "" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "Reports" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "report": "={{ $json.report_text }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-00000000000f",
+      "name": "Save Report (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [280, 450],
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "", "name": "Google Sheets account" }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Your Competitive Intelligence Report",
+        "completionMessage": "={{ $json.report_text }}",
+        "options": {}
+      },
+      "id": "9a1b2c30-0004-4d4d-9d4d-000000000010b",
+      "name": "Show Report",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [520, 450]
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [[{ "node": "Split URLs into Items", "type": "main", "index": 0 }]]
+    },
+    "Split URLs into Items": {
+      "main": [[{ "node": "Loop Over Competitors", "type": "main", "index": 0 }]]
+    },
+    "Loop Over Competitors": {
+      "main": [
+        [{ "node": "Read All Competitor Rows", "type": "main", "index": 0 }],
+        [
+          { "node": "Get SEO Audit (RapidAPI)", "type": "main", "index": 0 },
+          { "node": "Get Tech Stack (RapidAPI)", "type": "main", "index": 0 },
+          { "node": "Get Contacts (RapidAPI)", "type": "main", "index": 0 },
+          { "node": "Get Markdown Content (RapidAPI)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Get SEO Audit (RapidAPI)": {
+      "main": [[{ "node": "Merge Results", "type": "main", "index": 0 }]]
+    },
+    "Get Tech Stack (RapidAPI)": {
+      "main": [[{ "node": "Merge Results", "type": "main", "index": 1 }]]
+    },
+    "Get Contacts (RapidAPI)": {
+      "main": [[{ "node": "Merge Results", "type": "main", "index": 2 }]]
+    },
+    "Get Markdown Content (RapidAPI)": {
+      "main": [[{ "node": "Merge Results", "type": "main", "index": 3 }]]
+    },
+    "Merge Results": {
+      "main": [[{ "node": "Flatten & Score Row", "type": "main", "index": 0 }]]
+    },
+    "Flatten & Score Row": {
+      "main": [[{ "node": "Save Row (Google Sheets)", "type": "main", "index": 0 }]]
+    },
+    "Save Row (Google Sheets)": {
+      "main": [[{ "node": "Loop Over Competitors", "type": "main", "index": 0 }]]
+    },
+    "Read All Competitor Rows": {
+      "main": [[{ "node": "Build Comparison Prompt", "type": "main", "index": 0 }]]
+    },
+    "Build Comparison Prompt": {
+      "main": [[{ "node": "Generate Comparative Report (Claude)", "type": "main", "index": 0 }]]
+    },
+    "Generate Comparative Report (Claude)": {
+      "main": [[{ "node": "Extract Report Text", "type": "main", "index": 0 }]]
+    },
+    "Extract Report Text": {
+      "main": [[{ "node": "Save Report (Google Sheets)", "type": "main", "index": 0 }]]
+    },
+    "Save Report (Google Sheets)": {
+      "main": [[{ "node": "Show Report", "type": "main", "index": 0 }]]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

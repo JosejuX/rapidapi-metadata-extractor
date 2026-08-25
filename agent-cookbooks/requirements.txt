@@ -1,0 +1,17 @@
+# 01_crewai_competitor_analyzer
+crewai
+crewai-webmetadata-extractor
+
+# 02_llamaindex_rag_clean_markdown
+llama-index-core
+llama-index-llms-openai
+llama-index-embeddings-openai
+llamaindex-webmetadata-extractor
+
+# 03_langgraph_price_stock_monitor
+langgraph
+webmetadata-extractor
+# optional, only for the LLM-phrased alert:
+langchain-anthropic
+
+python-dotenv

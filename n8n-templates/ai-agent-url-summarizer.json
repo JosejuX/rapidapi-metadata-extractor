@@ -1,0 +1,172 @@
+{
+  "name": "Summarize any webpage as clean Markdown with Claude",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 640,
+        "height": 460,
+        "content": "## Summarize any webpage as clean Markdown with Claude\n\n**Who's it for**\nAnyone who wants a quick AI summary of an article or webpage without copy-pasting text into a chat window — researchers, content curators, or newsletter writers.\n\n**How it works**\nA simple web form asks for a URL. The workflow fetches the page as clean, ad-free Markdown via the Web Metadata & Contact Extractor API (no headless browser, so it's fast), sends that Markdown to Claude with a summarization prompt, and shows the result on the form's completion screen.\n\n**How to set up**\n1. Add a Header Auth credential named 'RapidAPI Key' (Name: `X-RapidAPI-Key`).\n2. Add a Header Auth credential named 'Anthropic API Key' (Name: `x-api-key`).\n3. Activate the workflow to get a public form URL, or run it manually and open the form trigger's test URL.\n\n**Requirements**\nA free RapidAPI key (1,000 requests/month) and an Anthropic API key (pay-as-you-go).\n\n**How to customize**\nSwap the Claude HTTP call for an OpenAI Chat Model node to use GPT instead, or change the prompt to extract bullet points, translate, or generate social captions."
+      },
+      "id": "3a2c9d10-0002-4b2b-9c2b-000000000010",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-720, -540]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "width": 300,
+        "height": 200,
+        "content": "### Want GPT instead of Claude?\nReplace this node's URL with `https://api.openai.com/v1/chat/completions` and adjust the JSON body to OpenAI's Chat Completions format."
+      },
+      "id": "3a2c9d10-0002-4b2b-9c2b-000000000011",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-280, -280]
+    },
+    {
+      "parameters": {
+        "formTitle": "Summarize a page",
+        "formDescription": "Paste a URL and get a clean AI-generated summary.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "URL",
+              "placeholder": "https://example.com/article",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a2c9d10-0002-4b2b-9c2b-000000000001",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [-720, 0],
+      "webhookId": "summarize-url-form"
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/markdown",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.URL }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "web-metadata-and-contact-extractor.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a2c9d10-0002-4b2b-9c2b-000000000002",
+      "name": "Fetch Clean Markdown (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-480, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "RapidAPI Key (X-RapidAPI-Key)"
+        }
+      },
+      "notes": "Create a Header Auth credential named 'RapidAPI Key' with Name=X-RapidAPI-Key, Value=<your key from rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor>"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"claude-sonnet-4-5\", max_tokens: 500, messages: [{ role: \"user\", content: \"Summarize the following page in 5 concise bullet points:\\n\\n\" + $json.markdown_content }] }) }}",
+        "options": {}
+      },
+      "id": "3a2c9d10-0002-4b2b-9c2b-000000000003",
+      "name": "Summarize with Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-240, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API Key (x-api-key)"
+        }
+      },
+      "notes": "Swap for an OpenAI Chat Model node / api.openai.com HTTP call if you prefer GPT instead of Claude."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $json.content[0].text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a2c9d10-0002-4b2b-9c2b-000000000004",
+      "name": "Extract Summary Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Summary",
+        "completionMessage": "={{ $json.summary }}",
+        "options": {}
+      },
+      "id": "3a2c9d10-0002-4b2b-9c2b-000000000005",
+      "name": "Show Summary",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [[{ "node": "Fetch Clean Markdown (RapidAPI)", "type": "main", "index": 0 }]]
+    },
+    "Fetch Clean Markdown (RapidAPI)": {
+      "main": [[{ "node": "Summarize with Claude", "type": "main", "index": 0 }]]
+    },
+    "Summarize with Claude": {
+      "main": [[{ "node": "Extract Summary Text", "type": "main", "index": 0 }]]
+    },
+    "Extract Summary Text": {
+      "main": [[{ "node": "Show Summary", "type": "main", "index": 0 }]]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

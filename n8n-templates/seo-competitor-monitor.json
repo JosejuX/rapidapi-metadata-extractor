@@ -1,0 +1,262 @@
+{
+  "name": "Monitor competitor SEO score and tech stack changes daily",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 700,
+        "height": 500,
+        "content": "## Monitor competitor SEO score and tech stack changes daily\n\n**Who's it for**\nSEO teams and marketers who track a handful of competitors and want to know immediately when a rival's SEO score drops or they switch tech stack (new CMS, new analytics tool, etc.) — without manually re-checking sites every day.\n\n**How it works**\nOnce a day, it reads a list of competitor URLs from Google Sheets, checks each one's SEO audit score and detected technologies via the Web Metadata & Contact Extractor API, compares the results to the last run, and posts a Slack alert if the score dropped by more than 5 points or the tech stack changed. Either way, it saves the latest values back to the sheet for tomorrow's comparison.\n\n**How to set up**\n1. Create a Google Sheet 'Competitors' tab with columns: `url`, `last_score`, `last_stack` (leave the last two empty at first).\n2. Add a Header Auth credential named 'RapidAPI Key'.\n3. Connect Google Sheets and (optionally) Slack credentials.\n4. Activate the workflow — it runs automatically every day.\n\n**Requirements**\nA free RapidAPI key, a Google account, and optionally a Slack workspace for alerts (delete the Slack node if you don't need them).\n\n**How to customize**\nChange the schedule interval, adjust the 5-point drop threshold in the 'Compare vs Last Run' node, or swap Slack for email/Telegram."
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000010",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-960, -580]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "width": 320,
+        "height": 200,
+        "content": "### Adjust sensitivity here\nThe 'score_dropped' flag fires when the score falls more than 5 points vs. last run. Change the `- 5` in this node's expression to make it more or less sensitive."
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000011",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [240, -280]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1 }]
+        }
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000001",
+      "name": "Every day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-960, 0]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": { "__rl": true, "mode": "list", "value": "" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "Competitors" },
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000002",
+      "name": "Read Competitors (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [-720, 0],
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "", "name": "Google Sheets account" }
+      },
+      "notes": "Columns: url, last_score (number, start empty/0), last_stack (text, start empty)"
+    },
+    {
+      "parameters": { "batchSize": 1, "options": {} },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000003",
+      "name": "Loop Over Competitors",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [-480, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/seo-audit",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "url", "value": "={{ $json.url }}" }]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Host", "value": "web-metadata-and-contact-extractor.p.rapidapi.com" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000004",
+      "name": "Get SEO Audit (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-240, -100],
+      "credentials": {
+        "httpHeaderAuth": { "id": "", "name": "RapidAPI Key (X-RapidAPI-Key)" }
+      },
+      "notes": "Create a Header Auth credential named 'RapidAPI Key' with Name=X-RapidAPI-Key, Value=<your key>"
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/tech-stack",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "url", "value": "={{ $('Loop Over Competitors').item.json.url }}" }]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Host", "value": "web-metadata-and-contact-extractor.p.rapidapi.com" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000005",
+      "name": "Get Tech Stack (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-240, 100],
+      "credentials": {
+        "httpHeaderAuth": { "id": "", "name": "RapidAPI Key (X-RapidAPI-Key)" }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000006",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "name": "url", "type": "string", "value": "={{ $('Loop Over Competitors').item.json.url }}" },
+            { "name": "current_score", "type": "number", "value": "={{ $json.seo_score_percentage }}" },
+            {
+              "name": "current_stack",
+              "type": "string",
+              "value": "={{ ($json.detected_technologies || []).sort().join(', ') }}"
+            },
+            {
+              "name": "score_dropped",
+              "type": "boolean",
+              "value": "={{ $('Loop Over Competitors').item.json.last_score > 0 && ($json.seo_score_percentage < ($('Loop Over Competitors').item.json.last_score - 5)) }}"
+            },
+            {
+              "name": "stack_changed",
+              "type": "boolean",
+              "value": "={{ !!$('Loop Over Competitors').item.json.last_stack && $('Loop Over Competitors').item.json.last_stack !== ($json.detected_technologies || []).sort().join(', ') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000007",
+      "name": "Compare vs Last Run",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            { "leftValue": "={{ $json.score_dropped }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } },
+            { "leftValue": "={{ $json.stack_changed }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000008",
+      "name": "Score Dropped or Stack Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "mode": "list", "value": "" },
+        "text": "=⚠️ *{{ $json.url }}*: SEO score {{ $json.current_score }} (was {{ $('Loop Over Competitors').item.json.last_score }}) — stack now: {{ $json.current_stack }}",
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-000000000009",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [720, -80],
+      "credentials": {
+        "slackApi": { "id": "", "name": "Slack account" }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "mode": "list", "value": "" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "Competitors" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url": "={{ $json.url }}",
+            "last_score": "={{ $json.current_score }}",
+            "last_stack": "={{ $json.current_stack }}"
+          },
+          "matchingColumns": ["url"]
+        },
+        "options": {}
+      },
+      "id": "5c4d1e20-0003-4c3c-9c3c-00000000000a",
+      "name": "Update Sheet (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [720, 80],
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "", "name": "Google Sheets account" }
+      }
+    }
+  ],
+  "connections": {
+    "Every day": {
+      "main": [[{ "node": "Read Competitors (Google Sheets)", "type": "main", "index": 0 }]]
+    },
+    "Read Competitors (Google Sheets)": {
+      "main": [[{ "node": "Loop Over Competitors", "type": "main", "index": 0 }]]
+    },
+    "Loop Over Competitors": {
+      "main": [
+        [],
+        [
+          { "node": "Get SEO Audit (RapidAPI)", "type": "main", "index": 0 },
+          { "node": "Get Tech Stack (RapidAPI)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Get SEO Audit (RapidAPI)": {
+      "main": [[{ "node": "Merge Results", "type": "main", "index": 0 }]]
+    },
+    "Get Tech Stack (RapidAPI)": {
+      "main": [[{ "node": "Merge Results", "type": "main", "index": 1 }]]
+    },
+    "Merge Results": {
+      "main": [[{ "node": "Compare vs Last Run", "type": "main", "index": 0 }]]
+    },
+    "Compare vs Last Run": {
+      "main": [[{ "node": "Score Dropped or Stack Changed?", "type": "main", "index": 0 }]]
+    },
+    "Score Dropped or Stack Changed?": {
+      "main": [
+        [{ "node": "Send Slack Alert", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Send Slack Alert": {
+      "main": [[{ "node": "Update Sheet (Google Sheets)", "type": "main", "index": 0 }]]
+    },
+    "Update Sheet (Google Sheets)": {
+      "main": [[{ "node": "Loop Over Competitors", "type": "main", "index": 0 }]]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

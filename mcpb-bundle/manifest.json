@@ -1,0 +1,48 @@
+{
+  "manifest_version": "0.3",
+  "name": "web-metadata-and-contact-extractor",
+  "display_name": "Web Metadata & Contact Extractor",
+  "version": "1.0.0",
+  "description": "Turn any URL into structured web intelligence: SEO/OpenGraph metadata, public contacts, tech-stack fingerprinting, Schema.org data, a security-headers audit, an SEO audit, and AI-ready Markdown for RAG.",
+  "long_description": "Web Metadata & Contact Extractor turns any URL into structured web intelligence in a single fast REST call, exposed here as an MCP server via RapidAPI's gateway.\n\nIt returns SEO/OpenGraph metadata, public contact signals (emails, phones, social links), tech-stack fingerprinting for 40+ frameworks/CMS/analytics tools, Schema.org/product data, a graded security-headers audit, a 14-point SEO audit, and clean AI/LLM-ready Markdown for RAG pipelines.\n\nRequires a free RapidAPI key (1,000 requests/month, no credit card) from the API's RapidAPI listing.",
+  "author": {
+    "name": "Juanjo",
+    "url": "https://github.com/JosejuX"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JosejuX/rapidapi-metadata-extractor.git"
+  },
+  "homepage": "https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor",
+  "documentation": "https://github.com/JosejuX/rapidapi-metadata-extractor",
+  "support": "https://github.com/JosejuX/rapidapi-metadata-extractor/issues",
+  "license": "MIT",
+  "keywords": ["web-scraping", "seo", "metadata", "rag", "contact-extraction", "tech-stack-detection", "mcp"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "RAPIDAPI_KEY": "${user_config.rapidapi_key}"
+      }
+    }
+  },
+  "user_config": {
+    "rapidapi_key": {
+      "type": "string",
+      "title": "RapidAPI Key",
+      "description": "Your personal X-RapidAPI-Key. Get a free one (1,000 requests/month, no credit card) by subscribing at rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=16.0.0"
+    }
+  }
+}

@@ -12,6 +12,15 @@ apis_guru_info.yaml
 APIS_GURU_SUBMISSION_GUIDE.md
 rapidapi_service/postman_collection.json
 REDDIT_POST.md
+rapidapi_metadata_extractor_master_improvement_plan.md
+rapidapi_service/post_refactor.json
+rapidapi_service/benchmarks/tmp_run.json
 
+# per-package local dev environments and build output (regeneratable, not source)
+.venv/
+node_modules/
+dist/
 
+# Claude Code local agent state (may contain nested worktree checkouts)
+.claude/
 

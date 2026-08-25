@@ -1,0 +1,210 @@
+{
+  "name": "Extract emails and social links from a domain list to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "content": "## Extract emails and social links from a domain list\n\n**Who's it for**\nMarketers, growth hackers, and anyone doing outbound lead generation who has a list of company domains and needs verified contact info fast — without manually visiting every site.\n\n**How it works**\nReads a list of domains from a Google Sheet, calls the Web Metadata & Contact Extractor API for each one to pull public emails, phone numbers, and social profile links, then writes the results back to a second sheet.\n\n**How to set up**\n1. Create a Google Sheet with a 'Domains' tab (one column: `domain`, e.g. `example.com`, no https://) and a 'Results' tab.\n2. Add a Header Auth credential named 'RapidAPI Key' (Name: `X-RapidAPI-Key`, Value: your key).\n3. Connect your Google account on both Sheets nodes and pick your spreadsheet.\n4. Run once manually to confirm it works.\n\n**Requirements**\nA free RapidAPI key for Web Metadata & Contact Extractor (1,000 requests/month, no card needed) and a Google account.\n\n**How to customize**\nSwap the Google Sheets nodes for Airtable/Notion/a database, or feed the domain list from a CRM export instead."
+      },
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000010",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-720, -560]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "width": 320,
+        "height": 220,
+        "content": "### Credentials needed here\nHeader Auth credential named 'RapidAPI Key':\n- Name: `X-RapidAPI-Key`\n- Value: your key from rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor"
+      },
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000011",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -320]
+    },
+    {
+      "parameters": {},
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000001",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-720, 0]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Domains"
+        },
+        "options": {}
+      },
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000002",
+      "name": "Read Domains (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [-480, 0],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "notes": "Sheet needs one column named 'domain', e.g. example.com (no https://)"
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000003",
+      "name": "Loop Over Domains",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [-240, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://web-metadata-and-contact-extractor.p.rapidapi.com/api/v1/contacts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "=https://{{ $json.domain }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "web-metadata-and-contact-extractor.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000004",
+      "name": "Extract Contacts (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [20, -60],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "RapidAPI Key (X-RapidAPI-Key)"
+        }
+      },
+      "notes": "Create a Header Auth credential named 'RapidAPI Key' with Name=X-RapidAPI-Key, Value=<your key from rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor>"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "domain",
+              "type": "string",
+              "value": "={{ $('Loop Over Domains').item.json.domain }}"
+            },
+            {
+              "name": "emails",
+              "type": "string",
+              "value": "={{ ($json.emails || []).join(', ') }}"
+            },
+            {
+              "name": "phones",
+              "type": "string",
+              "value": "={{ ($json.phones || []).join(', ') }}"
+            },
+            {
+              "name": "social_links",
+              "type": "string",
+              "value": "={{ Object.values($json.social_links || {}).filter(v => v).join(', ') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000005",
+      "name": "Flatten Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [260, -60]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Results"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $json.domain }}",
+            "emails": "={{ $json.emails }}",
+            "phones": "={{ $json.phones }}",
+            "social_links": "={{ $json.social_links }}"
+          },
+          "matchingColumns": ["domain"]
+        },
+        "options": {}
+      },
+      "id": "8f1e6b10-0001-4a1a-9c1a-000000000006",
+      "name": "Write Results (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [500, -60],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [[{ "node": "Read Domains (Google Sheets)", "type": "main", "index": 0 }]]
+    },
+    "Read Domains (Google Sheets)": {
+      "main": [[{ "node": "Loop Over Domains", "type": "main", "index": 0 }]]
+    },
+    "Loop Over Domains": {
+      "main": [
+        [],
+        [{ "node": "Extract Contacts (RapidAPI)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Extract Contacts (RapidAPI)": {
+      "main": [[{ "node": "Flatten Result", "type": "main", "index": 0 }]]
+    },
+    "Flatten Result": {
+      "main": [[{ "node": "Write Results (Google Sheets)", "type": "main", "index": 0 }]]
+    },
+    "Write Results (Google Sheets)": {
+      "main": [[{ "node": "Loop Over Domains", "type": "main", "index": 0 }]]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
