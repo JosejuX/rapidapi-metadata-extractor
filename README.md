@@ -19,13 +19,13 @@
   [![CI](https://github.com/JosejuX/rapidapi-metadata-extractor/actions/workflows/ci.yml/badge.svg)](https://github.com/JosejuX/rapidapi-metadata-extractor/actions)
   [![Keep Alive](https://github.com/JosejuX/rapidapi-metadata-extractor/actions/workflows/keep-alive.yml/badge.svg)](https://github.com/JosejuX/rapidapi-metadata-extractor/actions/workflows/keep-alive.yml)
 
-  [🎮 **Try the Live Demo**](https://rapidapi-metadata-extractor.onrender.com/) • [🔑 Get Free API Key on RapidAPI](https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor) • [📖 API Documentation](#-api-endpoint-documentation) • [⚡ Code Examples](#-quick-start)
+  [🎮 **Try the Live Demo**](https://webmetadataextractor.com/) • [🔑 Get Free API Key on RapidAPI](https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor) • [📖 API Documentation](#-api-endpoint-documentation) • [⚡ Code Examples](#-quick-start)
 
   ![Terminal demo: curl request and JSON response](assets/demo-terminal.svg)
 
 </div>
 
-**Paste a URL, get real results in seconds** — [rapidapi-metadata-extractor.onrender.com](https://rapidapi-metadata-extractor.onrender.com/) runs the actual pipeline live, no API key needed. Try your own site, or one of these:
+**Paste a URL, get real results in seconds** — [webmetadataextractor.com](https://webmetadataextractor.com/) runs the actual pipeline live, no API key needed. Try your own site, or one of these:
 
 [![Analyze buffer.com](https://img.shields.io/badge/Analyze-buffer.com-f472b6)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=buffer.com) [![Analyze techcrunch.com](https://img.shields.io/badge/Analyze-techcrunch.com-22d3ee)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=techcrunch.com) [![Analyze basecamp.com](https://img.shields.io/badge/Analyze-basecamp.com-fbbf24)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=basecamp.com)
 
