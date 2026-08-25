@@ -5,20 +5,20 @@
       <rect x="0" y="0" width="900" height="400" rx="12" ry="12"/>
     </clipPath>
     <style><![CDATA[
-      .term-bg { fill: #0d1117; }
-      .term-bar { fill: #161b22; }
+      .term-bg { fill: #0a0d12; }
+      .term-bar { fill: #12151b; }
       .dot { }
       .dot-red { fill: #ff5f56; }
       .dot-yellow { fill: #ffbd2e; }
       .dot-green { fill: #27c93f; }
-      .term-title { fill: #8b949e; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 13px; }
-      .code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 15px; }
-      .prompt { fill: #27c93f; }
-      .cmd { fill: #c9d1d9; }
-      .key { fill: #79c0ff; }
-      .str { fill: #a5d6ff; }
-      .num { fill: #f2cc60; }
-      .comment { fill: #8b949e; }
+      .term-title { fill: #626a78; font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 13px; }
+      .code { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 15px; }
+      .prompt { fill: #e0893f; }
+      .cmd { fill: #f0f2f5; }
+      .key { fill: #e0893f; }
+      .str { fill: #b481d9; }
+      .num { fill: #4ade80; }
+      .comment { fill: #626a78; }
 
       .typed-cmd {
         white-space: pre;
@@ -91,7 +91,7 @@
       }
 
       .cursor {
-        fill: #c9d1d9;
+        fill: #f0f2f5;
         animation: cursor-move 9s steps(60, end) infinite, blink 1s steps(1) infinite;
       }
       @keyframes cursor-move {

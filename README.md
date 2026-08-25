@@ -27,7 +27,7 @@
 
 **Paste a URL, get real results in seconds** — [webmetadataextractor.com](https://webmetadataextractor.com/) runs the actual pipeline live, no API key needed. Try your own site, or one of these:
 
-[![Analyze buffer.com](https://img.shields.io/badge/Analyze-buffer.com-f472b6)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=buffer.com) [![Analyze techcrunch.com](https://img.shields.io/badge/Analyze-techcrunch.com-22d3ee)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=techcrunch.com) [![Analyze basecamp.com](https://img.shields.io/badge/Analyze-basecamp.com-fbbf24)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=basecamp.com)
+[![Analyze buffer.com](https://img.shields.io/badge/Analyze-buffer.com-e0893f)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=buffer.com) [![Analyze techcrunch.com](https://img.shields.io/badge/Analyze-techcrunch.com-4fb08a)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=techcrunch.com) [![Analyze basecamp.com](https://img.shields.io/badge/Analyze-basecamp.com-b481d9)](https://rapidapi-metadata-extractor.onrender.com/demo/extract?url=basecamp.com)
 
 > `/demo/extract` is the same no-key route the live demo page above uses (see "Honest Limitations" — it's rate-limited per IP, not a documented/stable API endpoint). For integrating in code, use `/api/v1/extract` with a RapidAPI key as shown below.
 
