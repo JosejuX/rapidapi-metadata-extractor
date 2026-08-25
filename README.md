@@ -175,6 +175,8 @@ This API turns **a URL into structured knowledge about that page**: SEO/OpenGrap
 
 For the technical reasoning behind these boundaries — why JS execution, crawling, and bot-protection bypass are out of scope, and what the confidence/quality scores do and don't mean — see "Honest Limitations" below.
 
+**Wondering how this compares to ScrapingBee, Firecrawl, or BuiltWith?** See [COMPETITOR_COMPARISON.md](COMPETITOR_COMPARISON.md) for an honest, pricing-verified breakdown of when each one actually wins.
+
 ---
 
 ## ⚠️ Honest Limitations
