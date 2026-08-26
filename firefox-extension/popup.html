@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Security Headers Inspector</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <header class="app-header">
+        <img src="icons/icon-32.png" alt="" class="app-logo">
+        <div>
+            <div class="app-title">Security Headers Inspector</div>
+            <div class="app-url" id="pageUrl">Reading current tab…</div>
+        </div>
+    </header>
+
+    <div id="unsupported" class="unsupported">
+        This page can't be audited (browser-internal pages, local files, and
+        extension pages have no HTTP headers to check). Open any regular
+        website and reopen this popup.
+    </div>
+
+    <div id="loading" class="loading"><span class="spinner"></span><span>Checking…</span></div>
+    <div id="error" class="error"></div>
+
+    <div id="results" class="results">
+        <div class="score-banner" id="scoreBanner"></div>
+        <div id="headerList"></div>
+    </div>
+
+    <div class="actions">
+        <button class="recheck" id="recheckBtn" type="button">Re-check this page</button>
+    </div>
+
+    <footer>
+        Free, no-signup checker by
+        <a href="https://webmetadataextractor.com/security-headers-checker" target="_blank" rel="noopener noreferrer">Web Metadata Extractor</a>
+        &middot;
+        <a href="https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor" target="_blank" rel="noopener noreferrer">Full SEO + tech-stack API</a>
+    </footer>
+
+    <script src="popup.js"></script>
+</body>
+</html>
