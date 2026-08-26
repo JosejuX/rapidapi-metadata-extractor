@@ -110,6 +110,41 @@ def test_dns_single_flight_coalesces_concurrent_lookups():
     asyncio.run(go())
 
 
+def test_single_flight_leader_cancellation_propagates_to_followers():
+    print("\n--- Single-flight: leader cancellation is NOT swallowed as a fake success ---")
+    sf_mod._in_flight.clear()
+
+    leader_started = asyncio.Event()
+
+    async def slow_leader():
+        leader_started.set()
+        await asyncio.sleep(10)  # cancelled well before this returns
+        return "should never get here"
+
+    async def go():
+        leader_task = asyncio.create_task(sf_mod.single_flight("cancel-fixture", slow_leader))
+        await leader_started.wait()
+        await asyncio.sleep(0.01)  # let the follower actually start waiting on the event
+
+        follower_task = asyncio.create_task(sf_mod.single_flight("cancel-fixture", slow_leader))
+        await asyncio.sleep(0.01)
+
+        leader_task.cancel()
+        try:
+            await leader_task
+            raise AssertionError("expected leader task to raise CancelledError")
+        except asyncio.CancelledError:
+            pass
+
+        try:
+            result = await follower_task
+            raise AssertionError(f"expected follower to also see the cancellation, got result={result!r}")
+        except asyncio.CancelledError:
+            print("  [OK] follower correctly re-raised CancelledError instead of returning None")
+
+    asyncio.run(go())
+
+
 def test_negative_cache_short_circuits_repeated_failures():
     print("\n--- Negative cache: repeated failures to a broken target skip the network ---")
     l1_cache.clear()
@@ -146,6 +181,7 @@ if __name__ == "__main__":
         test_extraction_single_flight_coalesces_concurrent_identical_requests()
         test_single_flight_does_not_wrongly_coalesce_different_urls()
         test_dns_single_flight_coalesces_concurrent_lookups()
+        test_single_flight_leader_cancellation_propagates_to_followers()
         test_negative_cache_short_circuits_repeated_failures()
         print("\n[OK] ALL PHASE 4 CACHING/COALESCING TESTS PASSED")
     except Exception:

@@ -25,6 +25,15 @@ from app.core.errors import CIRCUIT_OPEN, AppError
 FAILURE_THRESHOLD = 5
 COOLDOWN_SECONDS = 30
 
+# Same opportunistic-purge pattern as app/security/limits.py's host semaphore
+# table: this API processes arbitrary user-submitted URLs, so a plain dict
+# keyed by hostname grows forever with no eviction otherwise (a slow memory
+# leak, one entry per distinct host ever seen). Only purge CLOSED circuits
+# with no recent failures — an OPEN or HALF_OPEN circuit (or one that just
+# recorded a failure) still holds state worth keeping.
+_HOUSEKEEPING_THRESHOLD = 2000
+_IDLE_TTL_SECONDS = 600
+
 CLOSED = "CLOSED"
 OPEN = "OPEN"
 HALF_OPEN = "HALF_OPEN"
@@ -36,23 +45,38 @@ _TRIPPING_CODES: Set[str] = {"CONNECTION_TIMEOUT", "UPSTREAM_TIMEOUT", "UPSTREAM
 
 
 class _HostCircuit:
-    __slots__ = ("state", "failure_count", "opened_at", "half_open_probe_in_flight")
+    __slots__ = ("state", "failure_count", "opened_at", "half_open_probe_in_flight", "last_used")
 
     def __init__(self):
         self.state = CLOSED
         self.failure_count = 0
         self.opened_at = 0.0
         self.half_open_probe_in_flight = False
+        self.last_used = time.time()
 
 
 _circuits: Dict[str, _HostCircuit] = {}
 
 
+def _purge_idle_locked():
+    now = time.time()
+    idle_hosts = [
+        host for host, c in _circuits.items()
+        if c.state == CLOSED and c.failure_count == 0
+        and (now - c.last_used) > _IDLE_TTL_SECONDS
+    ]
+    for host in idle_hosts:
+        _circuits.pop(host, None)
+
+
 def _get(hostname: str) -> _HostCircuit:
+    if len(_circuits) > _HOUSEKEEPING_THRESHOLD:
+        _purge_idle_locked()
     c = _circuits.get(hostname)
     if c is None:
         c = _HostCircuit()
         _circuits[hostname] = c
+    c.last_used = time.time()
     return c
 
 

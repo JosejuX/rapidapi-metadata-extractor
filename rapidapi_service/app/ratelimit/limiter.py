@@ -31,10 +31,13 @@ from app.security.proxy import resolve_client_ip
 ip_rate_tracker: TTLCache = TTLCache(maxsize=config.RATE_LIMIT_TRACKER_MAXSIZE, ttl=60)
 
 # KEYS[1] = rate key, ARGV[1] = window TTL seconds. Atomic: either both the
-# increment and the (first-hit-only) expire happen, or neither does.
+# increment and the expire happen, or neither does. Checks TTL rather than
+# `count == 1` so a key that somehow already exists without a TTL (e.g. a
+# leftover from a manual Redis operation) still gets one on its very next
+# increment instead of counting up forever with no expiry.
 _INCR_WITH_TTL_SCRIPT = """
 local count = redis.call('INCR', KEYS[1])
-if count == 1 then
+if redis.call('TTL', KEYS[1]) == -1 then
     redis.call('EXPIRE', KEYS[1], ARGV[1])
 end
 return count

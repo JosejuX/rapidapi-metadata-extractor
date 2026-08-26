@@ -166,6 +166,18 @@ def test_blocked_hostname_literals_and_suffixes():
             print(f"  [BLOCKED OK] hostname='{hostname}' -> code={e.code}")
 
 
+def test_blocked_hostname_trailing_dot_not_bypassed():
+    print("\n--- SSRF matrix: trailing-dot FQDN does not bypass the literal blocklist ---")
+    for hostname in ["localhost.", "metadata.google.internal.", "foo.internal."]:
+        dns_cache.clear()
+        try:
+            asyncio.run(validate_url_ssrf(f"https://{hostname}/"))
+            raise AssertionError(f"expected hostname '{hostname}' to be blocked by name")
+        except AppError as e:
+            assert e.status_code == 400
+            print(f"  [BLOCKED OK] hostname='{hostname}' -> code={e.code}")
+
+
 def test_disallowed_port_blocked():
     print("\n--- SSRF matrix: non-standard port blocked ---")
     dns_cache.clear()
@@ -263,6 +275,7 @@ if __name__ == "__main__":
         test_dns_resolution_failure_blocked,
         test_forbidden_schemes_blocked,
         test_blocked_hostname_literals_and_suffixes,
+        test_blocked_hostname_trailing_dot_not_bypassed,
         test_disallowed_port_blocked,
         test_redirect_to_private_ip_is_blocked,
         test_redirect_hop_limit_enforced,

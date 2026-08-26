@@ -55,7 +55,13 @@ async def single_flight(key: str, factory: Callable[[], Awaitable[T]]) -> T:
         result = await factory()
         entry.result = result
         return result
-    except Exception as e:
+    except (Exception, asyncio.CancelledError) as e:
+        # asyncio.CancelledError extends BaseException (not Exception) since
+        # Python 3.8, so a bare `except Exception` misses it: if the leader
+        # gets cancelled (client disconnect, timeout), `finally` below still
+        # releases the event, but entry.exception/entry.result are both
+        # never set — followers would see `existing.exception is None` and
+        # silently return `None` as if the call had succeeded.
         entry.exception = e
         raise
     finally:

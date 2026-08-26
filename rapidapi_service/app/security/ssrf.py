@@ -59,7 +59,10 @@ async def validate_url_ssrf(url: str) -> Tuple[str, str]:
             detail="SSRF Protection: Invalid or missing domain hostname."
         )
 
-    hostname_lower = hostname.lower()
+    # Trailing dot denotes the DNS root and resolves identically to the
+    # bare name (e.g. "localhost." == "localhost") but would otherwise slip
+    # past the literal/suffix checks below verbatim.
+    hostname_lower = hostname.lower().rstrip(".")
 
     if hostname_lower in _BLOCKED_HOSTNAME_LITERALS or hostname_lower.endswith(_BLOCKED_HOSTNAME_SUFFIXES):
         logger.warning("SSRF block — blocked hostname by name: %s", hostname)
@@ -83,7 +86,12 @@ async def validate_url_ssrf(url: str) -> Tuple[str, str]:
     # §5 DNS single-flight: if N concurrent requests hit the same hostname
     # while nothing is cached yet, only one actually calls getaddrinfo() —
     # the rest coalesce onto that lookup instead of firing N resolutions.
-    dns_key = (hostname, port)
+    # Keyed on hostname_lower (not the caller's original-case hostname) so
+    # "Attacker.com" and "attacker.com" share one cache entry / one
+    # single-flight resolution instead of resolving twice — DNS lookups are
+    # themselves case-insensitive, so this is purely a cache-efficiency fix,
+    # not a security one (the IP-range check below still runs either way).
+    dns_key = (hostname_lower, port)
     if dns_key in dns_cache:
         addr_info = dns_cache[dns_key]
     else:
@@ -102,7 +110,7 @@ async def validate_url_ssrf(url: str) -> Tuple[str, str]:
                     detail=f"SSRF Protection: Unable to resolve hostname '{hostname}' via DNS."
                 )
 
-        addr_info = await single_flight(f"dns:{hostname}:{port}", _resolve)
+        addr_info = await single_flight(f"dns:{hostname_lower}:{port}", _resolve)
 
     # §4.2+4.3: Validate ALL resolved IPs — if ANY is private/reserved, block the host.
     resolved_ip = None

@@ -118,6 +118,42 @@ def test_circuit_not_tripped_by_4xx():
     print(f"  [OK] {cb.FAILURE_THRESHOLD + 3} consecutive 404s did not open the circuit (state={state})")
 
 
+def test_idle_closed_circuits_are_purged_past_housekeeping_threshold():
+    print("\n--- Circuit breaker: idle CLOSED circuits are evicted, unhealthy ones are kept ---")
+    cb._circuits.clear()
+
+    # An OPEN circuit and one with a live failure count — must survive the purge.
+    open_circuit = cb._get("stays-open.ssrfcheck")
+    open_circuit.state = cb.OPEN
+    open_circuit.last_used = time.time() - cb._IDLE_TTL_SECONDS - 1
+
+    unhealthy_circuit = cb._get("stays-unhealthy.ssrfcheck")
+    unhealthy_circuit.failure_count = 2
+    unhealthy_circuit.last_used = time.time() - cb._IDLE_TTL_SECONDS - 1
+
+    # Fill past the housekeeping threshold with idle, healthy (CLOSED, 0
+    # failures) circuits — these are exactly what should get evicted. Insert
+    # directly rather than via _get() so this setup loop doesn't itself
+    # trigger the opportunistic purge partway through.
+    idle_ts = time.time() - cb._IDLE_TTL_SECONDS - 1
+    for i in range(cb._HOUSEKEEPING_THRESHOLD + 1):
+        c = cb._HostCircuit()
+        c.last_used = idle_ts
+        cb._circuits[f"idle-host-{i}.ssrfcheck"] = c
+
+    before = len(cb._circuits)
+    assert before > cb._HOUSEKEEPING_THRESHOLD
+
+    # Any _get() call past the threshold triggers the opportunistic purge.
+    cb._get("one-more-lookup.ssrfcheck")
+
+    after = len(cb._circuits)
+    assert after < before, f"expected idle circuits to be purged, size stayed at {after}"
+    assert "stays-open.ssrfcheck" in cb._circuits, "an OPEN circuit must never be purged"
+    assert "stays-unhealthy.ssrfcheck" in cb._circuits, "a circuit with a live failure_count must never be purged"
+    print(f"  [OK] table shrank from {before} to {after} entries; OPEN/unhealthy circuits preserved")
+
+
 if __name__ == "__main__":
     import sys
     import traceback
@@ -125,6 +161,7 @@ if __name__ == "__main__":
         test_circuit_opens_after_threshold_failures_and_fails_fast()
         test_circuit_recovers_after_cooldown_on_success()
         test_circuit_not_tripped_by_4xx()
+        test_idle_closed_circuits_are_purged_past_housekeeping_threshold()
         print("\n[OK] ALL CIRCUIT BREAKER TESTS PASSED")
     except Exception:
         traceback.print_exc()
