@@ -42,6 +42,32 @@ async def main():
 asyncio.run(main())
 ```
 
+### Command line
+
+Installing the package also gives you a `web-inspect` CLI:
+
+```bash
+export WEBMETADATA_API_KEY=YOUR_RAPIDAPI_KEY
+
+web-inspect example.com --security
+web-inspect example.com --seo
+web-inspect example.com --tech-stack
+web-inspect example.com --contacts
+web-inspect example.com --links
+web-inspect example.com --domain
+web-inspect example.com --markdown > article.md
+web-inspect example.com --extract --json   # full raw payload
+```
+
+Add `--json` to any command for the raw API response instead of the summary. Self-hosting? Point it at your own deployment with `--base-url http://localhost:8000` (or `WEBMETADATA_BASE_URL`).
+
+Also installable standalone via Homebrew, no Python packaging knowledge required:
+
+```bash
+brew tap josejux/webmetadata
+brew install web-inspect
+```
+
 ### Self-hosting
 
 The [backend is open source](https://github.com/JosejuX/rapidapi-metadata-extractor) (MIT) and can be self-hosted. Point the client at your own deployment and skip the RapidAPI key:

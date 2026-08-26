@@ -272,6 +272,15 @@ client = WebMetadataClient(api_key="YOUR_RAPIDAPI_KEY_HERE")
 data = client.extract("https://github.com")
 ```
 
+Prefer the terminal? The same package installs a `web-inspect` CLI (or grab it standalone via Homebrew, no Python required):
+
+```bash
+brew tap josejux/webmetadata && brew install web-inspect   # or: pip install webmetadata-extractor
+
+web-inspect example.com --security
+web-inspect example.com --markdown > article.md
+```
+
 Building an agent? There are tool packages for the three most common frameworks — each ships tools (`extract`, `markdown`/reader, `contacts`, `seo_audit`) ready to hand to an agent:
 
 ```bash

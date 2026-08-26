@@ -3,7 +3,7 @@ from .exceptions import WebMetadataAPIError, WebMetadataError
 
 __all__ = ["WebMetadataClient", "WebMetadataAPIError", "WebMetadataError", "AsyncWebMetadataClient"]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def __getattr__(name: str):

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "webmetadata-extractor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Python client for the Web Metadata, OpenGraph & Contact Extractor API (SEO audit, contacts, tech stack, security headers, AI-ready Markdown from any URL)"
 readme = "README.md"
 license = "MIT"
@@ -39,6 +39,9 @@ dependencies = [
 [project.optional-dependencies]
 async = ["httpx>=0.24"]
 dev = ["pytest>=7.0", "responses>=0.23", "pytest-asyncio>=0.21", "httpx>=0.24"]
+
+[project.scripts]
+web-inspect = "webmetadata_extractor.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/JosejuX/rapidapi-metadata-extractor"
