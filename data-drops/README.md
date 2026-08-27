@@ -30,13 +30,14 @@ rather than padded with empty rows. This is the honest yield, not cherry-picked.
   > First 1,000 calls/month are free, no card — [get an API key](https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor).
 - **Tags:** yc, startups, leads, prospecting, csv, api
 
-## Not yet done (needs your go-ahead before anything goes live)
+## Status: PUBLISHED 2026-08-27
 
-1. Confirm the product framing/price above, or adjust.
-2. I don't have your Gumroad login — you'd create the listing (or tell me to
-   walk you through it live) and upload this CSV.
-3. Once live, cross-post the download link to r/SideProject / the same channels
-   used for the FastAPI security-starter-kit product.
+Live at https://josecoder.gumroad.com/l/mdaucr — pay-what-you-want from €0,
+CSV attached and verified (reload-checked before and after publish).
+
+**Next optional step**: cross-post the download link to r/SideProject / the
+same channels used for the FastAPI security-starter-kit product — not done
+yet, needs a decision on timing/channel.
 
 ## Extending this later
 
