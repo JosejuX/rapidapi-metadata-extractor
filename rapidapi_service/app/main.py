@@ -27,7 +27,11 @@ from app.api import (
     security,
     seo,
     tech_stack,
+    tools_contacts,
+    tools_markdown,
+    tools_meta,
     tools_security,
+    tools_seo,
     tools_tech,
     ui,
 )
@@ -84,6 +88,10 @@ app.include_router(ui.router)
 app.include_router(demo.router)
 app.include_router(tools_security.router)
 app.include_router(tools_tech.router)
+app.include_router(tools_seo.router)
+app.include_router(tools_contacts.router)
+app.include_router(tools_markdown.router)
+app.include_router(tools_meta.router)
 app.include_router(health.router)
 app.include_router(observability.router)
 app.include_router(extract.router)
