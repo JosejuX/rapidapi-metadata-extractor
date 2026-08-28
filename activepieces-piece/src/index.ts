@@ -16,7 +16,7 @@ export const webmetadataExtractor = createPiece({
     'SEO audits, security-header grading, tech-stack detection, contact extraction, and domain intel for any URL. Backed by the Web Metadata, OpenGraph & Contact Extractor API (free tier available on RapidAPI).',
   auth: webmetadataAuth,
   minimumSupportedRelease: '0.36.1',
-  logoUrl: 'https://webmetadataextractor.com/favicon.ico',
+  logoUrl: 'https://webmetadataextractor.com/assets/logo.png',
   categories: [PieceCategory.CONTENT_AND_FILES, PieceCategory.PRODUCTIVITY],
   authors: ['JosejuX'],
   actions: [
