@@ -28,6 +28,7 @@ from app.api import (
     seo,
     tech_stack,
     tools_security,
+    tools_tech,
     ui,
 )
 from app.core.errors import AppError, app_error_handler
@@ -82,6 +83,7 @@ app.mount("/assets", StaticFiles(directory=_ASSETS_DIR), name="assets")
 app.include_router(ui.router)
 app.include_router(demo.router)
 app.include_router(tools_security.router)
+app.include_router(tools_tech.router)
 app.include_router(health.router)
 app.include_router(observability.router)
 app.include_router(extract.router)
