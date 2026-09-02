@@ -74,6 +74,73 @@ _RENDER_JS = r"""
     });
 """
 
+_RAPIDAPI_URL = "https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor"
+
+_CONTENT_HTML = f"""
+<h2>Why convert a webpage to Markdown</h2>
+<p>Markdown is the format large language models read most reliably, and it is far lighter
+than the raw HTML a page ships with. Converting a website to Markdown before you use it
+gets you:</p>
+<ul>
+  <li><strong>Fewer tokens</strong> &mdash; stripping nav, ads, scripts and styling can cut a page to a fraction of its original size</li>
+  <li><strong>Cleaner context</strong> &mdash; the model sees the article, not the cookie banner and the footer menu</li>
+  <li><strong>Stable snapshots</strong> &mdash; Markdown copies of a page are easy to version, diff and archive over time</li>
+  <li><strong>Portable text</strong> &mdash; paste straight into ChatGPT, Claude, a RAG chunker, an Obsidian vault or a docs repo</li>
+</ul>
+
+<h2>How the converter works</h2>
+<p>Give it a URL and it fetches the page once, runs readability extraction to isolate the
+main content, drops the navigation, sidebars, ads, cookie notices, scripts and styling,
+then converts what is left to Markdown. You also get a word count, an estimated reading
+time and the top keywords pulled from the text.</p>
+<p>It reads the server-rendered HTML, so a page that builds its entire body client-side
+with JavaScript may return little text. Most articles, blog posts, documentation and news
+pages render server-side and convert cleanly.</p>
+
+<h2>URL to Markdown vs copy-paste vs a scraping API</h2>
+<p>Copy-pasting from the browser drags in invisible formatting and loses the link and
+heading structure. A general readability library gives you clean HTML but not Markdown,
+and you still have to host and run it. Firecrawl and Jina Reader do a similar job well but
+are built around paid plans at volume. This page is free for one-off conversions, and the
+<a href="{_RAPIDAPI_URL}" target="_blank" rel="noopener noreferrer">API behind it</a> has a
+free tier of 1,000 requests a month for when you need it inside a pipeline &mdash; alongside
+eight other checks from the same one HTTP call.</p>
+"""
+
+_FAQ = [
+    (
+        "How do I convert a website to Markdown?",
+        "Paste the page's URL into the box above and press Check. The tool fetches the "
+        "page, strips the navigation, ads and scripts, and returns the main article as "
+        "clean Markdown you can copy with one click.",
+    ),
+    (
+        "Is there a free URL to Markdown API?",
+        "Yes. This page is free with no signup, and the API it is built on has a free "
+        "tier of 1,000 requests a month that returns the same Markdown plus word count, "
+        "reading time and keywords as JSON.",
+    ),
+    (
+        "Why convert HTML to Markdown for an LLM or RAG pipeline?",
+        "Markdown keeps headings, lists and links as structure the model understands "
+        "while removing the boilerplate that wastes context and tokens. It is the "
+        "cleanest way to feed a web page to ChatGPT, Claude or a retrieval pipeline.",
+    ),
+    (
+        "Does it work on JavaScript-rendered pages?",
+        "It reads the server-rendered HTML, so a page that builds its whole body "
+        "client-side may return little text. Articles, blog posts, docs and news sites "
+        "almost always render server-side and convert cleanly.",
+    ),
+    (
+        "Can I convert several URLs at once?",
+        "Not on this page, which does one URL at a time. The full API has a batch "
+        "endpoint for up to 10 URLs per call alongside the single-URL endpoint, on the "
+        "same free tier.",
+    ),
+]
+
+
 def _results_inner(data: dict | None) -> str:
     if not data:
         return (
@@ -117,8 +184,8 @@ def build_page(demo_data: dict | None) -> ToolPage:
     page = ToolPage(
         path="/url-to-markdown",
         action_path="/tools/api/markdown-check",
-        title="Free URL to Markdown Converter — Clean, LLM-Ready Text From Any Page",
-        description="Convert any webpage to clean Markdown: strips nav, ads, scripts and footers and returns just the article text, ready to paste into an LLM or RAG pipeline. Word count, reading time and keywords included. No signup, no card.",
+        title="Free URL to Markdown — Convert Any Website to Clean, LLM-Ready Text",
+        description="Convert any website or webpage to clean Markdown: strips nav, ads, scripts and footers and returns just the article text, ready to paste into an LLM or RAG pipeline. Word count, reading time and keywords included. Free, no signup, no card.",
         jsonld_name="Free URL to Markdown Converter",
         jsonld_category="DeveloperApplication",
         h1_html='Turn any webpage into <span class="accent">clean Markdown</span>.',
@@ -134,6 +201,8 @@ def build_page(demo_data: dict | None) -> ToolPage:
         results_inner=_results_inner(demo_data),
         render_js=_RENDER_JS,
         extra_css=_EXTRA_CSS,
+        content_html=_CONTENT_HTML,
+        faq=_FAQ,
     )
     if demo_data:
         page.has_server_result = True

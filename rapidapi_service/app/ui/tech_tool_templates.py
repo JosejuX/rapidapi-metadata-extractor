@@ -118,6 +118,122 @@ _RENDER_JS = r"""
     }
 """
 
+_RAPIDAPI_URL = "https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor"
+
+_CONTENT_HTML = f"""
+<h2>What the tech stack checker detects</h2>
+<p>Paste any URL above and this free tool fingerprints the technologies running behind
+the page. It groups what it finds by category and scores each detection so you can tell
+a certain match from a weak signal:</p>
+<ul>
+  <li><strong>CMS &amp; site builders</strong> &mdash; WordPress, Shopify, Wix, Squarespace, Webflow, Ghost, Drupal, Joomla, HubSpot CMS</li>
+  <li><strong>JavaScript frameworks</strong> &mdash; React, Next.js, Vue, Nuxt, Angular, Svelte, Gatsby, Remix</li>
+  <li><strong>Analytics &amp; tag managers</strong> &mdash; Google Analytics / GA4, Google Tag Manager, Segment, Plausible, Fathom, Hotjar</li>
+  <li><strong>CDN &amp; hosting</strong> &mdash; Cloudflare, Vercel, Netlify, Fastly, AWS CloudFront, GitHub Pages</li>
+  <li><strong>E-commerce &amp; payments</strong> &mdash; Shopify, WooCommerce, Magento, Stripe, PayPal, Snipcart</li>
+  <li><strong>UI libraries &amp; fonts</strong> &mdash; Tailwind CSS, Bootstrap, Google Fonts, Font Awesome</li>
+</ul>
+<p>Every match comes with a confidence score from 0 to 100% and the exact evidence it was
+detected from &mdash; a script URL, a header, a meta tag or a cookie &mdash; so you can verify it
+yourself instead of trusting a black box.</p>
+
+<h2>How website tech stack detection works</h2>
+<p>The checker reads only what the page already sends to any visitor's browser. It never
+logs in, never runs the site's JavaScript and never scans for vulnerabilities. Detection
+comes from four passive signals:</p>
+<ul>
+  <li>HTML patterns and the <code>&lt;meta name="generator"&gt;</code> tag</li>
+  <li>Script and stylesheet URLs &mdash; paths like <code>/wp-content/</code>, <code>cdn.shopify.com</code> or <code>/_next/static/</code></li>
+  <li>HTTP response headers such as <code>Server</code>, <code>X-Powered-By</code> and <code>CF-Ray</code></li>
+  <li>Cookie names, global JavaScript variables and inline configuration objects</li>
+</ul>
+<p>Because it is a passive check, a site with a custom in-house backend or a heavy reverse
+proxy in front of it may expose few fingerprints or none at all. That is a limitation of
+every website technology checker, this one included &mdash; a blank result usually means
+"nothing detectable from the outside," not "nothing there."</p>
+
+<h2>Tech Stack Checker vs Wappalyzer vs BuiltWith</h2>
+<div class="cmp-wrap"><table class="cmp">
+  <thead><tr><th>&nbsp;</th><th>This tool</th><th>Wappalyzer</th><th>BuiltWith</th></tr></thead>
+  <tbody>
+    <tr><th>Price for a URL lookup</th><td class="yes">Free, unlimited</td><td>Free (extension)</td><td>Limited free</td></tr>
+    <tr><th>Signup or API key to start</th><td class="yes">None</td><td>Account for API</td><td>Account for API</td></tr>
+    <tr><th>Free JSON API</th><td class="yes">Yes &mdash; 1,000 req/mo</td><td class="no">Paid only</td><td class="no">Paid only</td></tr>
+    <tr><th>Confidence score + evidence shown</th><td class="yes">Yes</td><td>Partial</td><td class="no">No</td></tr>
+    <tr><th>Open source detector</th><td class="yes">Yes (MIT)</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><th>Historical / ownership data</th><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+  </tbody>
+</table></div>
+<p>BuiltWith is the better choice if you need historical adoption trends or firmographic
+lookups across millions of domains. For a quick, honest "what is this site built with"
+answer &mdash; with the evidence attached and a free API behind it &mdash; this tool is built for that.</p>
+
+<h2>What you can use it for</h2>
+<ul>
+  <li><strong>Competitive research</strong> &mdash; see which CMS, framework and analytics stack a competitor runs</li>
+  <li><strong>Sales &amp; lead qualification</strong> &mdash; filter prospects by the platform they are on before you reach out</li>
+  <li><strong>Security review</strong> &mdash; spot an outdated CMS or an abandoned third-party script from the outside</li>
+  <li><strong>Migration planning</strong> &mdash; inventory the scripts and services a site depends on before a redesign</li>
+  <li><strong>Due diligence</strong> &mdash; check what an acquisition target actually built versus what the pitch deck claims</li>
+</ul>
+<p>Need this for many sites, or wired into a spreadsheet or a workflow? The
+<a href="{_RAPIDAPI_URL}" target="_blank" rel="noopener noreferrer">full API</a> returns the same
+tech-stack data as JSON from one HTTP call, alongside eight other checks &mdash; SEO audit,
+security headers, metadata, public contacts and AI-ready Markdown &mdash; on a free tier of
+1,000 requests a month.</p>
+"""
+
+_FAQ = [
+    (
+        "How do I check what tech stack a website uses?",
+        "Paste the website's URL into the box above and press Check. The tool "
+        "fingerprints the CMS, JavaScript framework, analytics, CDN and e-commerce "
+        "platform from the page's HTML, script URLs, response headers and cookies, and "
+        "shows each one with a confidence score and the evidence it matched on. No "
+        "signup and no API key.",
+    ),
+    (
+        "Is this tech stack checker free?",
+        "Yes. This page is completely free with no account, no API key and no limit on "
+        "how many URLs you can check. The API it is built on also has a free tier of "
+        "1,000 requests a month if you want the same tech-stack data as JSON.",
+    ),
+    (
+        "How do I find out what a website is built with?",
+        "Enter the address and the checker groups everything it detects by category: "
+        "CMS, framework, analytics, CDN, e-commerce, UI library and fonts. It works from "
+        "signals the page already sends to any browser, so you get an answer in a "
+        "second or two without installing anything.",
+    ),
+    (
+        "How accurate is website technology detection?",
+        "It is a passive check, so it is reliable for anything that leaves a fingerprint "
+        "in the HTML, scripts, headers or cookies, which covers most mainstream CMSs, "
+        "frameworks, analytics tools and CDNs. Custom in-house backends and heavily "
+        "proxied sites expose little and may return few results. Every tech-stack "
+        "checker shares this limit.",
+    ),
+    (
+        "Does it detect JavaScript frameworks like React and Next.js?",
+        "Yes. React, Next.js, Vue, Nuxt, Angular, Svelte, Gatsby and similar frameworks "
+        "are detected from their build output and runtime markers, each with a "
+        "confidence score.",
+    ),
+    (
+        "Can I check the tech stack of many websites at once?",
+        "Not on this page, which handles one URL at a time. The full API takes one URL "
+        "per call plus a batch endpoint for up to 10 URLs, returning the same data as "
+        "JSON. The free tier is 1,000 requests a month.",
+    ),
+    (
+        "What is the difference between this and Wappalyzer?",
+        "Wappalyzer is mainly a browser extension plus a paid API. This is a URL-based "
+        "check with a free JSON API and an open-source (MIT) detector, and every result "
+        "here shows the evidence each technology was matched on.",
+    ),
+]
+
+
 def _cat_label(cat: str) -> str:
     if cat in _CATEGORY_LABELS:
         return _CATEGORY_LABELS[cat]
@@ -192,12 +308,12 @@ def build_page(demo_data: dict | None) -> ToolPage:
     page = ToolPage(
         path="/tech-stack-checker",
         action_path="/tools/api/tech-check",
-        title="Free Tech Stack Checker — See What Any Website Is Built With",
-        description="Find out what technologies a website runs on: CMS, JavaScript framework, analytics, CDN, e-commerce platform and more, each with a confidence score and the evidence it was detected from. No signup, no card.",
+        title="Free Tech Stack Checker — Check What Any Website Is Built With",
+        description="Check what technology any website is built with — CMS, JavaScript framework, analytics, CDN and e-commerce platform — each with a confidence score and the evidence it was detected from. Free website tech stack analyzer, no signup, no card.",
         jsonld_name="Free Tech Stack Checker",
         jsonld_category="DeveloperApplication",
-        h1_html='See what any website is <span class="accent">built with</span>.',
-        sub="CMS, JavaScript framework, analytics, CDN, e-commerce platform and more — each with a confidence score and the exact evidence it was detected from.",
+        h1_html='Check what any website is <span class="accent">built with</span>.',
+        sub="A free website tech stack checker: CMS, JavaScript framework, analytics, CDN, e-commerce platform and more — each with a confidence score and the exact evidence it was detected from.",
         demo_url="https://wordpress.org",
         presets=[
             ("wordpress.org", "https://wordpress.org", "#e0893f"),
@@ -209,6 +325,8 @@ def build_page(demo_data: dict | None) -> ToolPage:
         results_inner=_results_inner(demo_data),
         render_js=_RENDER_JS,
         extra_css=_EXTRA_CSS,
+        content_html=_CONTENT_HTML,
+        faq=_FAQ,
     )
     if demo_data:
         page.has_server_result = True
