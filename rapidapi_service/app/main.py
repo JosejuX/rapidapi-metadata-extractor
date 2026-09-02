@@ -72,6 +72,12 @@ app.middleware("http")(add_request_id)
 # on every response, API and UI alike.
 app.middleware("http")(add_security_headers)
 
+# 301 the crawlable HTML pages from the pre-domain onrender.com host onto the
+# canonical webmetadataextractor.com domain so Google consolidates ranking
+# signals on one origin. Machine traffic (API / health / MCP / tool actions)
+# on that host is left untouched — see app.api.ui.LEGACY_REDIRECT_PATHS.
+app.middleware("http")(ui.legacy_host_redirect)
+
 # §34: structured error model — additive "error" object alongside the
 # existing "detail" string; status codes and "detail" are unchanged for v1.
 app.add_exception_handler(AppError, app_error_handler)

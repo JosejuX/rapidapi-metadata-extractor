@@ -64,6 +64,15 @@ def _hit(path: str):
         return client.get(path)
 
 
+def _hit_on_host(path: str, host: str):
+    l1_cache.clear()
+    pipeline._raw_page_cache.clear()
+    fetcher_client.http_client = httpx.AsyncClient(transport=_fixed_transport(FIXTURE_HTML))
+    with mock.patch("app.fetcher.client.validate_url_ssrf", _fake_ssrf):
+        client = TestClient(app)
+        return client.get(path, headers={"host": host}, follow_redirects=False)
+
+
 FIX = "https://tool-fixture.ssrfcheck/page"
 
 
@@ -94,6 +103,46 @@ def test_tool_pages_cross_link_each_other():
     res = _hit("/tech-stack-checker")
     assert "/website-seo-audit" in res.text
     assert "/security-headers-checker" in res.text
+
+
+def test_tech_and_markdown_pages_have_longform_content_and_faq():
+    import json
+    import re
+
+    for path, must_contain in {
+        "/tech-stack-checker": "Tech Stack Checker vs Wappalyzer vs BuiltWith",
+        "/url-to-markdown": "Why convert a webpage to Markdown",
+    }.items():
+        body = _hit(path).text
+        # visible long-form prose + FAQ accordion a crawler can read
+        assert '<section class="prose">' in body, path
+        assert must_contain in body, path
+        assert '<section class="faq">' in body, path
+        assert body.count("<details><summary>") >= 4, path
+        # FAQPage structured data, valid JSON, non-empty
+        blocks = re.findall(
+            r'<script type="application/ld\+json"[^>]*>(.*?)</script>', body, re.DOTALL
+        )
+        faq_ld = [json.loads(b) for b in blocks]
+        faq_ld = [d for d in faq_ld if d.get("@type") == "FAQPage"]
+        assert len(faq_ld) == 1, path
+        assert len(faq_ld[0]["mainEntity"]) >= 4, path
+        assert faq_ld[0]["mainEntity"][0]["acceptedAnswer"]["text"], path
+
+
+def test_legacy_onrender_host_301s_html_pages_but_not_api():
+    client = TestClient(app)
+    legacy = "rapidapi-metadata-extractor.onrender.com"
+    for path in ("/", "/tech-stack-checker", "/url-to-markdown", "/meta-tag-checker"):
+        res = client.get(path, headers={"host": legacy}, follow_redirects=False)
+        assert res.status_code == 301, path
+        assert res.headers["location"] == f"https://webmetadataextractor.com{path}", path
+    # machine traffic on the legacy host is untouched
+    for path in ("/tools/api/tech-check?url=" + FIX, "/health", "/sitemap.xml"):
+        res = _hit_on_host(path, legacy)
+        assert res.status_code == 200, path
+    # the canonical domain (and the test host) serve normally
+    assert _hit("/tech-stack-checker").status_code == 200
 
 
 def test_server_rendered_result_keeps_the_ids_the_client_rerenders_into():

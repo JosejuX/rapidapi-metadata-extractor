@@ -15,7 +15,7 @@ All tool action endpoints follow the /demo/extract pattern: same-origin, no
 RapidAPI key, gated only by the shared per-IP rate limiter, excluded from the
 OpenAPI schema.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from html import escape as _esc
 
 SITE = "https://webmetadataextractor.com"
@@ -129,6 +129,39 @@ _SHARED_CSS = """
     .gh-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text) !important; }
     .gh-link:hover { color: var(--accent) !important; }
 
+    .prose { margin-top: 2.4rem; }
+    .prose h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; margin: 2rem 0 0.7rem; color: var(--text); }
+    .prose h2:first-child { margin-top: 0; }
+    .prose h3 { font-family: var(--font-display); font-weight: 700; font-size: 0.98rem; margin: 1.3rem 0 0.5rem; color: var(--text); }
+    .prose p { color: var(--muted); font-size: 0.92rem; line-height: 1.65; margin: 0 0 0.85rem; }
+    .prose ul { color: var(--muted); font-size: 0.92rem; line-height: 1.6; margin: 0 0 0.95rem; padding-left: 1.15rem; }
+    .prose li { margin: 0.3rem 0; }
+    .prose li::marker { color: var(--muted-2); }
+    .prose a { color: var(--accent); }
+    .prose strong { color: var(--text); font-weight: 600; }
+    .cmp-wrap { overflow-x: auto; margin: 0.4rem 0 1.1rem; border: 1px solid var(--border); border-radius: 12px; }
+    table.cmp { border-collapse: collapse; width: 100%; font-size: 0.86rem; min-width: 460px; }
+    table.cmp th, table.cmp td { text-align: left; padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); }
+    table.cmp thead th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-2); background: var(--surface-2); }
+    table.cmp tbody th { font-weight: 600; color: var(--text); font-family: var(--sans); }
+    table.cmp td { color: var(--muted); }
+    table.cmp tr:last-child th, table.cmp tr:last-child td { border-bottom: none; }
+    table.cmp .yes { color: var(--good); }
+    table.cmp .no { color: var(--muted-2); }
+
+    .faq { margin-top: 2.4rem; }
+    .faq h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; margin: 0 0 0.9rem; color: var(--text); }
+    .faq details { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 0.6rem; padding: 0 1.05rem; }
+    .faq summary { font-family: var(--font-display); font-weight: 700; font-size: 0.94rem; color: var(--text); cursor: pointer; padding: 0.9rem 0; list-style: none; display: flex; justify-content: space-between; gap: 0.8rem; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-family: var(--mono); color: var(--muted-2); flex: none; }
+    .faq details[open] summary::after { content: "\\2212"; }
+    .faq details[open] summary { border-bottom: 1px solid var(--border); }
+    .faq .faq-a { color: var(--muted); font-size: 0.9rem; line-height: 1.65; padding: 0.85rem 0 1rem; }
+    .faq .faq-a p { margin: 0 0 0.7rem; }
+    .faq .faq-a p:last-child { margin-bottom: 0; }
+    .faq .faq-a a { color: var(--accent); }
+
     @media (max-width: 480px) { .input-row { flex-direction: column; } button.analyze { padding: 0.75rem; } }
 """
 
@@ -179,6 +212,12 @@ class ToolPage:
     results_inner: str              # inner HTML of #results (stable IDs, maybe pre-filled)
     render_js: str                  # body of: function renderResult(data) { ... }  (+ any helpers)
     extra_css: str = ""
+    # Optional long-form SEO content rendered below the CTA (trusted, hand-authored
+    # HTML — never scraped/user content). `content_html` is dropped verbatim inside
+    # <section class="prose">; `faq` is a list of (question, answer_html) pairs
+    # rendered as a visible <details> accordion AND emitted as FAQPage JSON-LD.
+    content_html: str = ""
+    faq: list = field(default_factory=list)
     has_server_result: bool = False
     res_url: str = ""
     res_status: str = ""
@@ -209,10 +248,54 @@ def _chips_html(presets: list) -> str:
     return "".join(out)
 
 
+def _faq_blocks(faq: list, nonce: str) -> tuple[str, str]:
+    """Return (visible <details> accordion HTML, FAQPage JSON-LD <script>).
+
+    Each `faq` entry is (question, answer) with plain-text answer; blank lines in
+    the answer split into paragraphs for display and are joined with a space for
+    the JSON-LD `text` value.
+    """
+    if not faq:
+        return "", ""
+    items = []
+    ld_items = []
+    for question, answer in faq:
+        paras = [p.strip() for p in str(answer).split("\n\n") if p.strip()]
+        answer_html = "".join(f"<p>{_esc(p)}</p>" for p in paras)
+        items.append(
+            "<details><summary>"
+            f"{_esc(str(question))}</summary>"
+            f'<div class="faq-a">{answer_html}</div></details>'
+        )
+        ld_items.append(
+            "{"
+            f'"@type": "Question", "name": {_json_str(str(question))}, '
+            '"acceptedAnswer": {"@type": "Answer", "text": '
+            f"{_json_str(' '.join(paras))}"
+            "}}"
+        )
+    section = (
+        '<section class="faq"><h2>Frequently asked questions</h2>'
+        f'{"".join(items)}</section>'
+    )
+    jsonld = (
+        f'<script type="application/ld+json" nonce="{nonce}">'
+        '{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": ['
+        f'{", ".join(ld_items)}]}}</script>'
+    )
+    return section, jsonld
+
+
 def render_tool_page(page: ToolPage, nonce: str) -> str:
     canonical = f"{SITE}{page.path}"
     results_display = "display:block;" if page.has_server_result else "display:none;"
     results_inner = page.results_inner
+    prose_block = (
+        f'<section class="prose">{page.content_html}</section>'
+        if page.content_html
+        else ""
+    )
+    faq_block, faq_jsonld = _faq_blocks(page.faq, nonce)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -258,6 +341,7 @@ def render_tool_page(page: ToolPage, nonce: str) -> str:
         "sameAs": ["https://github.com/JosejuX/rapidapi-metadata-extractor", "{SITE}/"]
     }}
     </script>
+    {faq_jsonld}
     <style nonce="{nonce}">{_SHARED_CSS}{page.extra_css}</style>
 </head>
 <body>
@@ -295,6 +379,9 @@ def render_tool_page(page: ToolPage, nonce: str) -> str:
             <p>{_esc(page.cta_text)}</p>
             <a class="btn" href="https://rapidapi.com/josejuanjocoding/api/web-metadata-and-contact-extractor" target="_blank" rel="noopener noreferrer">Try the full API free →</a>
         </div>
+
+        {prose_block}
+        {faq_block}
 
         <footer>
             Built on the <a href="{SITE}/">Web Metadata &amp; Contact Extractor API</a>. Open source, MIT licensed.
@@ -361,8 +448,10 @@ def render_tool_page(page: ToolPage, nonce: str) -> str:
 
 
 def _json_str(s: str) -> str:
+    """JSON-encode a string for embedding inside a <script type="application/ld+json">
+    block. `</` is broken up so a value can never terminate the script element early."""
     import json
-    return json.dumps(s)
+    return json.dumps(s).replace("</", "<\\/")
 
 
 def is_safe_http_url(u: str) -> bool:
